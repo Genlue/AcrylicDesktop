@@ -46,7 +46,7 @@ public partial class ClockWidget : UserControl
         CompactLayout.Visibility = mode == WidgetLayoutMode.Compact ? Visibility.Visible : Visibility.Collapsed;
         WideLayout.Visibility = mode == WidgetLayoutMode.Wide ? Visibility.Visible : Visibility.Collapsed;
         LargeLayout.Visibility = mode == WidgetLayoutMode.Large ? Visibility.Visible : Visibility.Collapsed;
-        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(10, 10, 10, 10) : new Thickness(16, 12, 16, 12);
+        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(8) : new Thickness(14, 10, 14, 10);
     }
 
     private void OnSnapshotChanged(object? sender, ClockSnapshot snapshot)
@@ -66,13 +66,12 @@ public partial class ClockWidget : UserControl
         // Wide
         WideTimeMain.Text = snapshot.TimeMain;
         WideSeconds.Text = snapshot.Seconds;
-        WidePeriod.Text = snapshot.PeriodText;
         WideWeekday.Text = snapshot.WeekdayText;
-        WideDate.Text = snapshot.DateText;
+        WideDate.Text = $"{DateTime.Now:M月d日} · {snapshot.PeriodText}";
 
         // Large
-        LargePeriod.Text = snapshot.PeriodText;
-        LargeWeekday.Text = snapshot.WeekdayText;
+        LargePeriod.Text = $"{snapshot.WeekdayText.Replace("星期", "周")} · {snapshot.PeriodText}";
+        LargeWeekday.Text = $"全年进度";
         LargeTimeMain.Text = snapshot.TimeMain;
         LargeSeconds.Text = snapshot.Seconds;
         LargeDate.Text = snapshot.DateText;
@@ -83,10 +82,10 @@ public partial class ClockWidget : UserControl
 
     private void UpdateProgressWidths()
     {
-        double wideTrack = Math.Max(40, ActualWidth - 185);
+        double wideTrack = WideProgressTrack.ActualWidth > 0 ? WideProgressTrack.ActualWidth : Math.Max(40, ActualWidth - 28);
         WideProgressBar.Width = Math.Max(4, wideTrack * _latest.DayProgress);
 
-        double largeTrack = Math.Max(60, LargeProgressTrack.ActualWidth > 0 ? LargeProgressTrack.ActualWidth : ActualWidth - 52);
+        double largeTrack = LargeProgressTrack.ActualWidth > 0 ? LargeProgressTrack.ActualWidth : Math.Max(60, ActualWidth - 28);
         LargeProgressFill.Width = Math.Max(6, largeTrack * _latest.DayProgress);
     }
 }

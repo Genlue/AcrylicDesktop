@@ -2,8 +2,12 @@ using System.IO;
 using System.Windows;
 using AcrylicDesktop.DataSources.Calendar;
 using AcrylicDesktop.DataSources.Clock;
+using AcrylicDesktop.DataSources.Countdown;
+using AcrylicDesktop.DataSources.Network;
+using AcrylicDesktop.DataSources.Notes;
 using AcrylicDesktop.DataSources.Status;
-using AcrylicDesktop.DataSources.System;
+using AcrylicDesktop.DataSources.Telemetry;
+using AcrylicDesktop.DataSources.FocusTimer;
 using AcrylicDesktop.DataSources.Weather;
 using AcrylicDesktop.Shell.Core;
 using AcrylicDesktop.Shell.Desktop;
@@ -15,6 +19,10 @@ using AcrylicDesktop.Shell.Tray;
 using AcrylicDesktop.Widgets.Abstractions;
 using AcrylicDesktop.Widgets.Calendar;
 using AcrylicDesktop.Widgets.Clock;
+using AcrylicDesktop.Widgets.Countdown;
+using AcrylicDesktop.Widgets.FocusTimer;
+using AcrylicDesktop.Widgets.Network;
+using AcrylicDesktop.Widgets.Notes;
 using AcrylicDesktop.Widgets.SystemMonitor;
 using AcrylicDesktop.Widgets.SystemStatus;
 using AcrylicDesktop.Widgets.Weather;
@@ -32,6 +40,10 @@ public partial class App : Application
     private WeatherDataSource? _weatherDataSource;
     private CalendarDataSource? _calendarDataSource;
     private SystemMonitorDataSource? _systemMonitorDataSource;
+    private NotesDataSource? _notesDataSource;
+    private FocusTimerDataSource? _focusTimerDataSource;
+    private CountdownDataSource? _countdownDataSource;
+    private NetworkDataSource? _networkDataSource;
     private WidgetRegistry? _widgetRegistry;
     private WidgetDataProvider? _dataProvider;
     private GlobalHotkeyService? _hotkeyService;
@@ -66,6 +78,10 @@ public partial class App : Application
         _clockDataSource = new ClockDataSource();
         _calendarDataSource = new CalendarDataSource();
         _systemMonitorDataSource = new SystemMonitorDataSource();
+        _notesDataSource = new NotesDataSource();
+        _focusTimerDataSource = new FocusTimerDataSource();
+        _countdownDataSource = new CountdownDataSource();
+        _networkDataSource = new NetworkDataSource();
         _weatherDataSource = new WeatherDataSource(
             defaultOptionsProvider: () =>
             {
@@ -86,6 +102,10 @@ public partial class App : Application
         _clockDataSource.Start();
         _calendarDataSource.Start();
         _systemMonitorDataSource.Start();
+        _notesDataSource.Start();
+        _focusTimerDataSource.Start();
+        _countdownDataSource.Start();
+        _networkDataSource.Start();
         _weatherDataSource.Start();
 
         _dataProvider = new WidgetDataProvider();
@@ -93,13 +113,21 @@ public partial class App : Application
         _dataProvider.Register(_clockDataSource);
         _dataProvider.Register(_calendarDataSource);
         _dataProvider.Register(_systemMonitorDataSource);
+        _dataProvider.Register(_notesDataSource);
+        _dataProvider.Register(_focusTimerDataSource);
+        _dataProvider.Register(_countdownDataSource);
+        _dataProvider.Register(_networkDataSource);
         _dataProvider.Register(_weatherDataSource);
 
         _widgetRegistry = new WidgetRegistry();
         _widgetRegistry.Register(new ClockWidgetDefinition());
         _widgetRegistry.Register(new WeatherWidgetDefinition());
         _widgetRegistry.Register(new CalendarWidgetDefinition());
+        _widgetRegistry.Register(new CountdownWidgetDefinition());
+        _widgetRegistry.Register(new NotesWidgetDefinition());
+        _widgetRegistry.Register(new FocusTimerWidgetDefinition());
         _widgetRegistry.Register(new SystemMonitorWidgetDefinition());
+        _widgetRegistry.Register(new NetworkWidgetDefinition());
         _widgetRegistry.Register(new SystemStatusWidgetDefinition());
 
         _desktopWindowManager = new DesktopWindowManager(
@@ -219,6 +247,10 @@ public partial class App : Application
         _desktopWindowManager?.Dispose();
         _trayIconService?.Dispose();
         _weatherDataSource?.Dispose();
+        _networkDataSource?.Dispose();
+        _countdownDataSource?.Dispose();
+        _focusTimerDataSource?.Dispose();
+        _notesDataSource?.Dispose();
         _systemMonitorDataSource?.Dispose();
         _calendarDataSource?.Dispose();
         _clockDataSource?.Dispose();

@@ -52,8 +52,8 @@ public sealed class GridConfig
 {
     public int Columns { get; set; } = 12;
     public int Rows { get; set; } = 6;
-    public int CellGap { get; set; } = 12;
-    public int ScreenMargin { get; set; } = 24;
+    public int CellGap { get; set; } = 10;
+    public int ScreenMargin { get; set; } = 16;
 
     public GridConfig Clone() => new()
     {

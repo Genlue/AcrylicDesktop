@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using AcrylicDesktop.Controls;
-using AcrylicDesktop.DataSources.System;
+using AcrylicDesktop.DataSources.Telemetry;
 using AcrylicDesktop.Widgets.Abstractions;
 
 namespace AcrylicDesktop.Widgets.SystemMonitor;
@@ -46,7 +46,7 @@ public partial class SystemMonitorWidget : UserControl
         CompactLayout.Visibility = mode == WidgetLayoutMode.Compact ? Visibility.Visible : Visibility.Collapsed;
         WideLayout.Visibility = mode == WidgetLayoutMode.Wide ? Visibility.Visible : Visibility.Collapsed;
         LargeLayout.Visibility = mode == WidgetLayoutMode.Large ? Visibility.Visible : Visibility.Collapsed;
-        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(10) : new Thickness(16, 12, 16, 12);
+        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(8) : new Thickness(14, 10, 14, 10);
     }
 
     private void OnSnapshotChanged(object? sender, SystemMonitorSnapshot snapshot)

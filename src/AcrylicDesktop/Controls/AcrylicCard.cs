@@ -12,7 +12,7 @@ public class AcrylicCard : ContentControl
     public AcrylicCard()
     {
         SetResourceReference(StyleProperty, typeof(AcrylicCard));
-        Padding = new Thickness(16, 14, 16, 14);
+        Padding = new Thickness(12, 10, 12, 10);
         UseLayoutRounding = true;
         SnapsToDevicePixels = true;
     }

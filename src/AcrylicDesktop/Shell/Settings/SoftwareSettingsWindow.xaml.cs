@@ -465,7 +465,7 @@ public partial class SoftwareSettingsWindow : Window
     private void OnResetGridClick(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrEmpty(_selectedMonitorId)) return;
-        _desktopManager.ApplyMonitorGridConfig(_selectedMonitorId, 12, 6, 12, 24);
+        _desktopManager.ApplyMonitorGridConfig(_selectedMonitorId, 12, 6, 10, 16);
         LoadSelectedMonitorGrid();
     }
 

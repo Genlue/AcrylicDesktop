@@ -84,7 +84,7 @@ public partial class WeatherWidget : UserControl
         CompactLayout.Visibility = mode == WidgetLayoutMode.Compact ? Visibility.Visible : Visibility.Collapsed;
         WideLayout.Visibility = mode == WidgetLayoutMode.Wide ? Visibility.Visible : Visibility.Collapsed;
         LargeLayout.Visibility = mode == WidgetLayoutMode.Large ? Visibility.Visible : Visibility.Collapsed;
-        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(10) : new Thickness(16, 12, 16, 12);
+        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(8) : new Thickness(14, 10, 14, 10);
     }
 
     private void OnSnapshotChanged(object? sender, IReadOnlyDictionary<string, WeatherSnapshot> snapshots)
@@ -130,8 +130,8 @@ public partial class WeatherWidget : UserControl
         CompactCond.Text = snapshot.ConditionText;
 
         WideTemp.Text = tempStr;
-        WideCondition.Text = snapshot.ConditionText;
-        WideRange.Text = $"{minStr} / {maxStr} · 湿度 {snapshot.HumidityPercent}%";
+        WideCondition.Text = $"{snapshot.ConditionText} · {minStr}~{maxStr}";
+        WideRange.Text = $"湿度 {snapshot.HumidityPercent}% · 风速 {Math.Round(snapshot.WindSpeedKmh):0}km/h";
         WideFeelsLike.Text = $"体感 {feelsStr}";
         WideCacheBadge.Visibility = snapshot.IsCachedOffline ? Visibility.Visible : Visibility.Collapsed;
 

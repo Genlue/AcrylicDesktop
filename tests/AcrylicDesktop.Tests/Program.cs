@@ -5,8 +5,12 @@ using System.Windows.Media;
 using AcrylicDesktop.Controls;
 using AcrylicDesktop.DataSources.Calendar;
 using AcrylicDesktop.DataSources.Clock;
+using AcrylicDesktop.DataSources.Countdown;
+using AcrylicDesktop.DataSources.Network;
+using AcrylicDesktop.DataSources.Notes;
 using AcrylicDesktop.DataSources.Status;
-using AcrylicDesktop.DataSources.System;
+using AcrylicDesktop.DataSources.Telemetry;
+using AcrylicDesktop.DataSources.FocusTimer;
 using AcrylicDesktop.DataSources.Weather;
 using AcrylicDesktop.Shell.Core;
 using AcrylicDesktop.Shell.Desktop;
@@ -15,6 +19,10 @@ using AcrylicDesktop.Shell.Hotkey;
 using AcrylicDesktop.Widgets.Abstractions;
 using AcrylicDesktop.Widgets.Calendar;
 using AcrylicDesktop.Widgets.Clock;
+using AcrylicDesktop.Widgets.Countdown;
+using AcrylicDesktop.Widgets.FocusTimer;
+using AcrylicDesktop.Widgets.Network;
+using AcrylicDesktop.Widgets.Notes;
 using AcrylicDesktop.Widgets.SystemMonitor;
 using AcrylicDesktop.Widgets.SystemStatus;
 using AcrylicDesktop.Widgets.Weather;
@@ -138,21 +146,54 @@ var (rainTxt, rainKind) = WeatherDataSource.MapWmoCode(63);
 Assert(clearTxt == "晴" && clearKind == WeatherConditionKind.Clear, "WeatherDataSource maps WMO 0 to Clear");
 Assert(rainTxt == "雨" && rainKind == WeatherConditionKind.Rain, "WeatherDataSource maps WMO 63 to Rain");
 
-// 5. WidgetRegistry registration, categories & search
+// 5. Batch 2 DataSources & full WidgetRegistry catalog
+string notesPath = Path.Combine(Path.GetTempPath(), "AcrylicNotesTest_" + Guid.NewGuid().ToString("N") + ".json");
+string cdPath = Path.Combine(Path.GetTempPath(), "AcrylicCdTest_" + Guid.NewGuid().ToString("N") + ".json");
+try
+{
+    var notes = new NotesDataSource(notesPath);
+    int initialCount = notes.Current.Items.Count;
+    notes.AddNote("测试待办");
+    Assert(notes.Current.Items.Count == initialCount + 1, "NotesDataSource adds note");
+    var firstId = notes.Current.Items[0].Id;
+    notes.ToggleDone(firstId);
+    Assert(notes.Current.Items[0].IsDone, "NotesDataSource toggles completion");
+    notes.ClearCompleted();
+    Assert(notes.Current.Items.Count == initialCount, "NotesDataSource clears completed notes");
+
+    var cd = new CountdownDataSource(cdPath);
+    cd.UpdateTarget("测试日", new DateTime(2026, 12, 20));
+    var cdSnap = CountdownDataSource.ComputeSnapshot(new CountdownConfigModel { Title = "测试日", TargetDate = new DateTime(2026, 12, 20) }, new DateTime(2026, 12, 13));
+    Assert(cdSnap.DaysRemaining == 7 && !cdSnap.IsPast, "CountdownDataSource computes remaining days");
+}
+finally
+{
+    if (File.Exists(notesPath)) File.Delete(notesPath);
+    if (File.Exists(cdPath)) File.Delete(cdPath);
+}
+
+var timer = new FocusTimerDataSource();
+timer.SetFocusMinutes(15);
+Assert(timer.Current.FormattedTime == "15:00" && !timer.Current.IsRunning, "FocusTimerDataSource sets custom focus duration");
+timer.ToggleStartPause();
+Assert(timer.Current.IsRunning, "FocusTimerDataSource starts timer");
+
+Assert(NetworkDataSource.FormatRate(1536) == "1.5 KB/s", "NetworkDataSource formats KB/s");
+Assert(NetworkDataSource.FormatRate(2.5 * 1024 * 1024) == "2.5 MB/s", "NetworkDataSource formats MB/s");
+
 var registry = new WidgetRegistry();
 registry.Register(new ClockWidgetDefinition());
 registry.Register(new WeatherWidgetDefinition());
 registry.Register(new CalendarWidgetDefinition());
+registry.Register(new CountdownWidgetDefinition());
+registry.Register(new NotesWidgetDefinition());
+registry.Register(new FocusTimerWidgetDefinition());
 registry.Register(new SystemMonitorWidgetDefinition());
+registry.Register(new NetworkWidgetDefinition());
 registry.Register(new SystemStatusWidgetDefinition());
-Assert(registry.Get(ClockWidgetDefinition.TypeKey) != null
-       && registry.Get(WeatherWidgetDefinition.TypeKey) != null
-       && registry.Get(CalendarWidgetDefinition.TypeKey) != null
-       && registry.Get(SystemMonitorWidgetDefinition.TypeKey) != null,
-    "WidgetRegistry resolves Clock, Weather, Calendar, and SystemMonitor widgets");
-Assert(registry.GetCategories().Count >= 3, "WidgetRegistry exposes categories");
-Assert(registry.Query("天气", null).Count == 1 && registry.Query(null, "时间与日期").Count == 2,
-    "WidgetRegistry filters by search query and category");
+Assert(registry.All.Count == 9, "WidgetRegistry holds all 9 registered widgets");
+Assert(registry.Query("网速", null).Count == 1 && registry.Query(null, "效率与生活").Count == 2,
+    "WidgetRegistry filters Batch 2 widgets by query and category");
 
 // 6. GridLayoutEngine snapping, collision avoidance & grid resize realign
 var primaryMonitor = new MonitorInfoModel

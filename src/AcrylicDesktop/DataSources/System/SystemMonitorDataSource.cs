@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using AcrylicDesktop.DataSources.Abstractions;
 
-namespace AcrylicDesktop.DataSources.System;
+namespace AcrylicDesktop.DataSources.Telemetry;
 
 public sealed record SystemMonitorSnapshot(
     int CpuPercent,

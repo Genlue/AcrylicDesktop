@@ -1,0 +1,81 @@
+<Window x:Class="AcrylicDesktop.Controls.QuickInputDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑内容"
+        Width="350"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        Background="Transparent"
+        Topmost="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="{StaticResource AppFontFamily}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="-1"
+                        CaptionHeight="36"
+                        ResizeBorderThickness="0"
+                        CornerRadius="8"/>
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource CardTintBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="16,12,16,16">
+        <StackPanel>
+            <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                <TextBlock x:Name="DialogTitleText"
+                           Text="新建内容"
+                           FontFamily="{StaticResource AppDisplayFontFamily}"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           VerticalAlignment="Center"
+                           DockPanel.Dock="Left"/>
+                <Button Content="✕"
+                        Width="26"
+                        Height="26"
+                        Padding="0"
+                        Style="{StaticResource FluentButtonStyle}"
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        DockPanel.Dock="Right"
+                        Click="OnCancelClick"/>
+            </DockPanel>
+
+            <TextBlock x:Name="PromptText"
+                       Text="名称"
+                       FontSize="12"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       Margin="0,0,0,4"/>
+            <TextBox x:Name="PrimaryInputBox"
+                     Height="32"
+                     Style="{StaticResource FluentTextBoxStyle}"
+                     Margin="0,0,0,10"/>
+
+            <StackPanel x:Name="DateSection" Visibility="Collapsed" Margin="0,0,0,10">
+                <TextBlock Text="目标日期（例如 2027-02-06）"
+                           FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           Margin="0,0,0,4"/>
+                <TextBox x:Name="DateInputBox"
+                         Height="32"
+                         Style="{StaticResource FluentTextBoxStyle}"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource FluentButtonStyle}"
+                        Click="OnCancelClick"/>
+                <Button Content="确定"
+                        IsDefault="True"
+                        Style="{StaticResource FluentAccentButtonStyle}"
+                        Click="OnConfirmClick"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
