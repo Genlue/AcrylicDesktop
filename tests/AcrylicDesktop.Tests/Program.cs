@@ -123,6 +123,15 @@ ThemeService.ApplyDynamicOverrides(testResources, isDark: false, AccentPreferenc
 var lightCardHighOpacity = ((SolidColorBrush)testResources["CardTintBrush"]).Color;
 Assert(lightCardHighOpacity.A > lightCardLowOpacity.A, "Higher opacity setting increases CardTint alpha");
 
+// Instantaneous propagation to top-level dictionary keys on theme toggle
+ThemeService.ApplyThemeDictionary(testResources, isDark: true);
+ThemeService.ApplyDynamicOverrides(testResources, isDark: true, AccentPreference.Blue, opacityPercent: 52);
+var syncedDarkPrimary = ((SolidColorBrush)testResources["PrimaryTextBrush"]).Color;
+ThemeService.ApplyThemeDictionary(testResources, isDark: false);
+ThemeService.ApplyDynamicOverrides(testResources, isDark: false, AccentPreference.Blue, opacityPercent: 52);
+var syncedLightPrimary = ((SolidColorBrush)testResources["PrimaryTextBrush"]).Color;
+Assert(syncedDarkPrimary.R > 200 && syncedLightPrimary.R < 50, "Theme toggle updates rootResources brushes synchronously");
+
 Assert(WeatherDataSource.NormalizeKey(null) == WeatherDataSource.DefaultCityKey, "Null custom city maps to global default key");
 Assert(WeatherDataSource.NormalizeKey("上海") == "city:上海", "Custom city maps to isolated city key");
 

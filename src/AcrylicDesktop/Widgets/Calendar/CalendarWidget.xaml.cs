@@ -74,34 +74,37 @@ public partial class CalendarWidget : UserControl
     {
         MonthGridPanel.Children.Clear();
 
-        var primaryBrush = Application.Current?.TryFindResource("PrimaryTextBrush") as Brush ?? Brushes.White;
-        var mutedBrush = Application.Current?.TryFindResource("MutedTextBrush") as Brush ?? Brushes.Gray;
-        var accentBrush = Application.Current?.TryFindResource("AccentBrush") as Brush ?? Brushes.DeepSkyBlue;
-        var accentFgBrush = Application.Current?.TryFindResource("AccentForegroundBrush") as Brush ?? Brushes.White;
-
         foreach (var cell in cells)
         {
             var container = new Border
             {
                 CornerRadius = new CornerRadius(4),
-                Margin = new Thickness(1),
-                Background = cell.IsToday ? accentBrush : Brushes.Transparent
+                Margin = new Thickness(1)
             };
+            if (cell.IsToday)
+            {
+                container.SetResourceReference(Border.BackgroundProperty, "AccentBrush");
+            }
+            else
+            {
+                container.Background = Brushes.Transparent;
+            }
 
-            Brush fg = cell.IsToday
-                ? accentFgBrush
-                : (!cell.IsCurrentMonth ? mutedBrush : (cell.IsWeekend ? accentBrush : primaryBrush));
+            string fgKey = cell.IsToday
+                ? "AccentForegroundBrush"
+                : (!cell.IsCurrentMonth ? "MutedTextBrush" : (cell.IsWeekend ? "AccentBrush" : "PrimaryTextBrush"));
 
-            container.Child = new TextBlock
+            var dayText = new TextBlock
             {
                 Text = cell.DayNumber.ToString(),
                 FontSize = 11.5,
                 FontWeight = cell.IsToday ? FontWeights.Bold : FontWeights.Normal,
-                Foreground = fg,
                 Opacity = cell.IsCurrentMonth || cell.IsToday ? 1.0 : 0.62,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            dayText.SetResourceReference(TextBlock.ForegroundProperty, fgKey);
+            container.Child = dayText;
 
             MonthGridPanel.Children.Add(container);
         }

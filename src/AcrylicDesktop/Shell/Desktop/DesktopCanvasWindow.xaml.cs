@@ -199,6 +199,7 @@ public partial class DesktopCanvasWindow : Window
 
         _backdropLayer?.UpdateCards(relativeBackdrops, _monitor.ScaleFactor, _themeService.GetAcrylicTintColor());
         RebuildGridOverlayVisuals();
+        InvalidateVisual();
     }
 
     public void EnsureDesktopLayer()
@@ -322,7 +323,6 @@ public partial class DesktopCanvasWindow : Window
         dragArea.LostMouseCapture += (_, _) => OnDragLostCapture(container);
         editChrome.Children.Add(dragArea);
 
-        var btnStyle = Application.Current?.TryFindResource("FluentButtonStyle") as Style;
         var toolbar = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -340,10 +340,10 @@ public partial class DesktopCanvasWindow : Window
             Margin = new Thickness(0, 0, 3, 0),
             Padding = new Thickness(0),
             FontSize = 10,
-            Style = btnStyle,
             ToolTip = "独立城市设置",
             Visibility = item.Definition.SupportsCustomCity ? Visibility.Visible : Visibility.Collapsed
         };
+        settingsBtn.SetResourceReference(FrameworkElement.StyleProperty, "FluentButtonStyle");
         var capturedView = item.WidgetView;
         settingsBtn.Click += (_, _) => ConfigureWidgetCityRequested?.Invoke(this, (widgetId, capturedView));
         toolbar.Children.Add(settingsBtn);
@@ -355,9 +355,9 @@ public partial class DesktopCanvasWindow : Window
             Height = 18,
             Padding = new Thickness(0),
             FontSize = 9.5,
-            Style = btnStyle,
             ToolTip = "移除此小组件"
         };
+        removeBtn.SetResourceReference(FrameworkElement.StyleProperty, "FluentButtonStyle");
         removeBtn.Click += (_, _) => RemoveWidgetRequested?.Invoke(this, widgetId);
         toolbar.Children.Add(removeBtn);
         editChrome.Children.Add(toolbar);
@@ -468,9 +468,6 @@ public partial class DesktopCanvasWindow : Window
 
         var m = GridLayoutEngine.ComputeMetrics(_monitor, _gridConfig);
         double scale = _monitor.ScaleFactor;
-        var cellFill = Application.Current?.TryFindResource("GridCellFillBrush") as Brush ?? Brushes.Transparent;
-        var lineBrush = Application.Current?.TryFindResource("GridLineBrush") as Brush ?? Brushes.Gray;
-
         for (int r = 0; r < m.Rows; r++)
         {
             for (int c = 0; c < m.Columns; c++)
@@ -480,12 +477,12 @@ public partial class DesktopCanvasWindow : Window
                 {
                     Width = Math.Max(4, px.Width / scale),
                     Height = Math.Max(4, px.Height / scale),
-                    Background = cellFill,
-                    BorderBrush = lineBrush,
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(4),
                     IsHitTestVisible = false
                 };
+                cellBorder.SetResourceReference(Border.BackgroundProperty, "GridCellFillBrush");
+                cellBorder.SetResourceReference(Border.BorderBrushProperty, "GridLineBrush");
                 Canvas.SetLeft(cellBorder, (px.Left - _monitor.WorkArea.Left) / scale);
                 Canvas.SetTop(cellBorder, (px.Top - _monitor.WorkArea.Top) / scale);
                 Panel.SetZIndex(cellBorder, 0);

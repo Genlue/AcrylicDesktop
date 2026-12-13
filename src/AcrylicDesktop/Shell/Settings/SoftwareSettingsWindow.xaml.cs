@@ -91,6 +91,7 @@ public partial class SoftwareSettingsWindow : Window
         ApplyAcrylic();
         UpdateThemeAndAccentButtons();
         RebuildMonitorSelector();
+        InvalidateVisual();
     }
 
     private void OnLockStateChanged(object? sender, bool isLocked) => UpdateLockButtons(isLocked);
@@ -227,18 +228,15 @@ public partial class SoftwareSettingsWindow : Window
         if (!_settingsService.Current.MonitorLayouts.TryGetValue(_selectedMonitorId, out var layout) ||
             layout.Widgets.Count == 0)
         {
-            MonitorWidgetsListPanel.Children.Add(new TextBlock
+            var emptyText = new TextBlock
             {
                 Text = "该屏幕尚未放置桌面组件，点击上方按钮即可添加。",
-                FontSize = 12,
-                Foreground = Application.Current?.TryFindResource("MutedTextBrush") as Brush
-            });
+                FontSize = 12
+            };
+            emptyText.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+            MonitorWidgetsListPanel.Children.Add(emptyText);
             return;
         }
-
-        var btnStyle = Application.Current?.TryFindResource("FluentButtonStyle") as Style;
-        var primaryBrush = Application.Current?.TryFindResource("PrimaryTextBrush") as Brush;
-        var secondaryBrush = Application.Current?.TryFindResource("SecondaryTextBrush") as Brush;
 
         foreach (var w in layout.Widgets.ToList())
         {
@@ -249,8 +247,12 @@ public partial class SoftwareSettingsWindow : Window
 
             var row = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 3, 0, 3) };
             var textStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            textStack.Children.Add(new TextBlock { Text = title, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = primaryBrush });
-            textStack.Children.Add(new TextBlock { Text = info, FontSize = 11, Foreground = secondaryBrush });
+            var titleBlock = new TextBlock { Text = title, FontSize = 12.5, FontWeight = FontWeights.SemiBold };
+            titleBlock.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
+            var infoBlock = new TextBlock { Text = info, FontSize = 11 };
+            infoBlock.SetResourceReference(TextBlock.ForegroundProperty, "SecondaryTextBrush");
+            textStack.Children.Add(titleBlock);
+            textStack.Children.Add(infoBlock);
             DockPanel.SetDock(textStack, Dock.Left);
             row.Children.Add(textStack);
 
@@ -258,9 +260,9 @@ public partial class SoftwareSettingsWindow : Window
             {
                 Content = "移除",
                 Padding = new Thickness(10, 4, 10, 4),
-                FontSize = 11.5,
-                Style = btnStyle
+                FontSize = 11.5
             };
+            removeBtn.SetResourceReference(FrameworkElement.StyleProperty, "FluentButtonStyle");
             string capturedWidgetId = w.Id;
             removeBtn.Click += (_, _) => _desktopManager.RemoveWidget(capturedWidgetId);
             DockPanel.SetDock(removeBtn, Dock.Right);
@@ -274,18 +276,16 @@ public partial class SoftwareSettingsWindow : Window
     {
         SidebarWidgetsListPanel.Children.Clear();
         var items = _settingsService.Current.Sidebar.Widgets;
-        var primaryBrush = Application.Current?.TryFindResource("PrimaryTextBrush") as Brush;
-        var secondaryBrush = Application.Current?.TryFindResource("SecondaryTextBrush") as Brush;
-        var btnStyle = Application.Current?.TryFindResource("FluentButtonStyle") as Style;
 
         if (items.Count == 0)
         {
-            SidebarWidgetsListPanel.Children.Add(new TextBlock
+            var emptyText = new TextBlock
             {
                 Text = "侧边栏暂无组件，点击上方按钮从小组件库添加。",
-                FontSize = 12,
-                Foreground = Application.Current?.TryFindResource("MutedTextBrush") as Brush
-            });
+                FontSize = 12
+            };
+            emptyText.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+            SidebarWidgetsListPanel.Children.Add(emptyText);
             return;
         }
 
@@ -300,8 +300,12 @@ public partial class SoftwareSettingsWindow : Window
 
             var row = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 4, 0, 4) };
             var textStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            textStack.Children.Add(new TextBlock { Text = title, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = primaryBrush });
-            textStack.Children.Add(new TextBlock { Text = sub, FontSize = 11, Foreground = secondaryBrush });
+            var titleBlock = new TextBlock { Text = title, FontSize = 12.5, FontWeight = FontWeights.SemiBold };
+            titleBlock.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
+            var subBlock = new TextBlock { Text = sub, FontSize = 11 };
+            subBlock.SetResourceReference(TextBlock.ForegroundProperty, "SecondaryTextBrush");
+            textStack.Children.Add(titleBlock);
+            textStack.Children.Add(subBlock);
             DockPanel.SetDock(textStack, Dock.Left);
             row.Children.Add(textStack);
 
@@ -310,12 +314,14 @@ public partial class SoftwareSettingsWindow : Window
 
             if (def?.SupportsCustomCity == true)
             {
-                var cityBtn = new Button { Content = "城市", Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 4, 0), FontSize = 11.5, Style = btnStyle };
+                var cityBtn = new Button { Content = "城市", Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 4, 0), FontSize = 11.5 };
+                cityBtn.SetResourceReference(FrameworkElement.StyleProperty, "FluentButtonStyle");
                 cityBtn.Click += (_, _) => _sidebarWindow.ConfigureWidgetCity(capturedId);
                 actions.Children.Add(cityBtn);
             }
 
-            var removeBtn = new Button { Content = "移除", Padding = new Thickness(10, 3, 10, 3), FontSize = 11.5, Style = btnStyle };
+            var removeBtn = new Button { Content = "移除", Padding = new Thickness(10, 3, 10, 3), FontSize = 11.5 };
+            removeBtn.SetResourceReference(FrameworkElement.StyleProperty, "FluentButtonStyle");
             removeBtn.Click += (_, _) => _sidebarWindow.RemoveWidgetInstance(capturedId);
             actions.Children.Add(removeBtn);
 

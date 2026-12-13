@@ -62,21 +62,17 @@ public partial class NotesWidget : UserControl
         ClearDoneBtn.Visibility = done > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         NotesListPanel.Children.Clear();
-        var primaryBrush = Application.Current?.TryFindResource("PrimaryTextBrush") as Brush ?? Brushes.White;
-        var secondaryBrush = Application.Current?.TryFindResource("SecondaryTextBrush") as Brush ?? Brushes.White;
-        var mutedBrush = Application.Current?.TryFindResource("MutedTextBrush") as Brush ?? Brushes.Gray;
-        var accentBrush = Application.Current?.TryFindResource("AccentBrush") as Brush ?? Brushes.DeepSkyBlue;
-        var btnStyle = Application.Current?.TryFindResource("FluentButtonStyle") as Style;
 
         if (snapshot.Items.Count == 0)
         {
-            NotesListPanel.Children.Add(new TextBlock
+            var emptyText = new TextBlock
             {
                 Text = "暂无便签，点击右上角 + 添加。",
                 FontSize = 11.5,
-                Foreground = secondaryBrush,
                 Margin = new Thickness(0, 8, 0, 0)
-            });
+            };
+            emptyText.SetResourceReference(TextBlock.ForegroundProperty, "SecondaryTextBrush");
+            NotesListPanel.Children.Add(emptyText);
             return;
         }
 
@@ -94,9 +90,9 @@ public partial class NotesWidget : UserControl
                 FontSize = 9.5,
                 Margin = new Thickness(6, 0, 0, 0),
                 Opacity = 0.85,
-                Style = btnStyle,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            delBtn.SetResourceReference(FrameworkElement.StyleProperty, "FluentButtonStyle");
             delBtn.Click += (_, _) => _dataSource.RemoveNote(capturedId);
             DockPanel.SetDock(delBtn, Dock.Right);
             row.Children.Add(delBtn);
@@ -109,12 +105,12 @@ public partial class NotesWidget : UserControl
                 Padding = new Thickness(0),
                 Margin = new Thickness(0, 0, 6, 0),
                 FontSize = 11,
-                Foreground = item.IsDone ? accentBrush : secondaryBrush,
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
                 Cursor = System.Windows.Input.Cursors.Hand,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            toggleBtn.SetResourceReference(Control.ForegroundProperty, item.IsDone ? "AccentBrush" : "SecondaryTextBrush");
             toggleBtn.Click += (_, _) => _dataSource.ToggleDone(capturedId);
             DockPanel.SetDock(toggleBtn, Dock.Left);
             row.Children.Add(toggleBtn);
@@ -123,11 +119,11 @@ public partial class NotesWidget : UserControl
             {
                 Text = item.Text,
                 FontSize = 12,
-                Foreground = item.IsDone ? mutedBrush : primaryBrush,
                 TextDecorations = item.IsDone ? TextDecorations.Strikethrough : null,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            text.SetResourceReference(TextBlock.ForegroundProperty, item.IsDone ? "MutedTextBrush" : "PrimaryTextBrush");
             row.Children.Add(text);
 
             NotesListPanel.Children.Add(row);

@@ -307,6 +307,7 @@ public partial class SidebarWindow : Window
         {
             ApplyAcrylic();
             RebuildWidgetViews();
+            InvalidateVisual();
         }
     }
 

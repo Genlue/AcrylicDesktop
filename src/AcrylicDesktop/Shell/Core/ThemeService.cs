@@ -92,6 +92,10 @@ public sealed class ThemeService : IDisposable
         {
             ApplyThemeDictionary(app.Resources, targetDark);
             ApplyDynamicOverrides(app.Resources, targetDark, _settings.Current.Accent, AcrylicOpacityPercent);
+            foreach (Window win in app.Windows)
+            {
+                win.InvalidateVisual();
+            }
         }
 
         if (raiseEvent)
@@ -126,6 +130,20 @@ public sealed class ThemeService : IDisposable
         AccentPreference accentPref,
         int opacityPercent)
     {
+        // Propagate all theme brushes directly on rootResources so DynamicResource & SetResourceReference
+        // bindings across every window update synchronously in the same UI pass.
+        if (rootResources.MergedDictionaries.Count > 0)
+        {
+            var activeThemeDict = rootResources.MergedDictionaries[0];
+            foreach (var key in activeThemeDict.Keys)
+            {
+                if (activeThemeDict[key] is SolidColorBrush brush)
+                {
+                    rootResources[key] = new SolidColorBrush(brush.Color);
+                }
+            }
+        }
+
         double ratio = Math.Clamp(opacityPercent, 20, 95) / 100.0;
         byte cardAlpha = (byte)Math.Clamp(Math.Round(ratio * (isDark ? 92.0 : 108.0)), 14, 145);
         byte menuAlpha = (byte)Math.Clamp(Math.Round(ratio * 220.0), 96, 235);
@@ -247,7 +265,7 @@ public sealed class ThemeService : IDisposable
 
     private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
-        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.VisualStyle)
+        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.VisualStyle or UserPreferenceCategory.Color)
         {
             Application.Current?.Dispatcher.BeginInvoke(RefreshSystemTheme);
         }
