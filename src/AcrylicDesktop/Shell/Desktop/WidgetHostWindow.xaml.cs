@@ -103,7 +103,6 @@ public partial class WidgetHostWindow : Window
         _monitor = monitor;
         _targetPhysicalBounds = physicalBounds;
 
-        int radiusPx = Math.Max(4, (int)Math.Round(8 * monitor.ScaleFactor));
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
         {
@@ -113,8 +112,7 @@ public partial class WidgetHostWindow : Window
                 physicalBounds.Top,
                 physicalBounds.Width,
                 physicalBounds.Height,
-                keepBottom: true,
-                roundCornerRadiusPx: radiusPx);
+                keepBottom: true);
         }
     }
 
@@ -122,7 +120,9 @@ public partial class WidgetHostWindow : Window
     {
         NativeDesktopHelper.ApplyAcrylicLayeredEffect(
             this,
-            _themeService.GetAcrylicTintColor());
+            _themeService.IsDarkMode,
+            _themeService.GetAcrylicTintColor(),
+            Win32Interop.DWMWCP_ROUND);
     }
 
     public void EnsureDesktopLayer()
@@ -130,7 +130,6 @@ public partial class WidgetHostWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
 
-        int radiusPx = Math.Max(4, (int)Math.Round(8 * _monitor.ScaleFactor));
         NativeDesktopHelper.AttachToDesktopLayer(hwnd, noActivate: _isLocked);
         NativeDesktopHelper.SetBoundsPhysical(
             hwnd,
@@ -138,8 +137,7 @@ public partial class WidgetHostWindow : Window
             _targetPhysicalBounds.Top,
             _targetPhysicalBounds.Width,
             _targetPhysicalBounds.Height,
-            keepBottom: true,
-            roundCornerRadiusPx: radiusPx);
+            keepBottom: true);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -153,19 +151,19 @@ public partial class WidgetHostWindow : Window
         NativeDesktopHelper.AttachToDesktopLayer(hwnd, noActivate: _isLocked);
         NativeDesktopHelper.ApplyAcrylicLayeredEffect(
             this,
-            _themeService.GetAcrylicTintColor());
+            _themeService.IsDarkMode,
+            _themeService.GetAcrylicTintColor(),
+            Win32Interop.DWMWCP_ROUND);
 
         if (_targetPhysicalBounds.Width > 0 && _targetPhysicalBounds.Height > 0)
         {
-            int radiusPx = Math.Max(4, (int)Math.Round(8 * _monitor.ScaleFactor));
             NativeDesktopHelper.SetBoundsPhysical(
                 hwnd,
                 _targetPhysicalBounds.Left,
                 _targetPhysicalBounds.Top,
                 _targetPhysicalBounds.Width,
                 _targetPhysicalBounds.Height,
-                keepBottom: true,
-                roundCornerRadiusPx: radiusPx);
+                keepBottom: true);
         }
     }
 
@@ -428,15 +426,13 @@ public partial class WidgetHostWindow : Window
                     {
                         if (_targetPhysicalBounds.Width > 0 && _targetPhysicalBounds.Height > 0)
                         {
-                            int radiusPx = Math.Max(4, (int)Math.Round(8 * _monitor.ScaleFactor));
                             NativeDesktopHelper.SetBoundsPhysical(
                                 hwnd,
                                 _targetPhysicalBounds.Left,
                                 _targetPhysicalBounds.Top,
                                 _targetPhysicalBounds.Width,
                                 _targetPhysicalBounds.Height,
-                                keepBottom: true,
-                                roundCornerRadiusPx: radiusPx);
+                                keepBottom: true);
                         }
                     });
                 }

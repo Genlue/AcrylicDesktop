@@ -72,7 +72,7 @@ internal static class NativeDesktopHelper
             Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE | Win32Interop.SWP_FRAMECHANGED);
     }
 
-    public static void SetBoundsPhysical(IntPtr hwnd, int x, int y, int width, int height, bool keepBottom = true, int roundCornerRadiusPx = 0)
+    public static void SetBoundsPhysical(IntPtr hwnd, int x, int y, int width, int height, bool keepBottom = true)
     {
         if (hwnd == IntPtr.Zero) return;
         int w = Math.Max(1, width);
@@ -88,20 +88,9 @@ internal static class NativeDesktopHelper
             keepBottom ? Win32Interop.HWND_BOTTOM : IntPtr.Zero,
             x, y, w, h,
             flags);
-
-        if (roundCornerRadiusPx > 0)
-        {
-            int diam = roundCornerRadiusPx * 2;
-            IntPtr rgn = Win32Interop.CreateRoundRectRgn(0, 0, w + 1, h + 1, diam, diam);
-            if (rgn != IntPtr.Zero)
-            {
-                // System owns the region handle once SetWindowRgn succeeds
-                Win32Interop.SetWindowRgn(hwnd, rgn, true);
-            }
-        }
     }
 
-    public static void ApplyAcrylicLayeredEffect(Window window, Color acrylicTint)
+    public static void ApplyAcrylicLayeredEffect(Window window, bool isDark, Color acrylicTint, int cornerPreference = Win32Interop.DWMWCP_ROUND)
     {
         var hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd == IntPtr.Zero) return;
@@ -111,6 +100,16 @@ internal static class NativeDesktopHelper
         {
             hwndSource.CompositionTarget.BackgroundColor = Colors.Transparent;
         }
+
+        // Disable NC drop shadow while preserving smooth anti-aliased DWM 8px rounded corners
+        int ncrp = Win32Interop.DWMNCRP_DISABLED;
+        Win32Interop.DwmSetWindowAttribute(hwnd, Win32Interop.DWMWA_NCRENDERING_POLICY, ref ncrp, sizeof(int));
+
+        int darkMode = isDark ? 1 : 0;
+        Win32Interop.DwmSetWindowAttribute(hwnd, Win32Interop.DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkMode, sizeof(int));
+
+        int corner = cornerPreference;
+        Win32Interop.DwmSetWindowAttribute(hwnd, Win32Interop.DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
 
         uint abgr = ((uint)acrylicTint.A << 24)
                   | ((uint)acrylicTint.B << 16)

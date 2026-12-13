@@ -427,7 +427,8 @@ public sealed class DesktopWindowManager : IDisposable
     {
         if (_settingsService.Current.IsLocked) return;
 
-        foreach (var win in _widgetWindows.Values)
+        // Send upper rows to HWND_BOTTOM after lower rows so lower rows sit above any residual edge
+        foreach (var win in _widgetWindows.Values.OrderByDescending(w => w.Top))
         {
             win.EnsureDesktopLayer();
         }
