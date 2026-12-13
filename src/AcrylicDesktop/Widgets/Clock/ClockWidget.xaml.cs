@@ -57,31 +57,36 @@ public partial class ClockWidget : UserControl
     private void ApplySnapshot(ClockSnapshot snapshot)
     {
         _latest = snapshot;
+        int pct = (int)Math.Round(snapshot.DayProgress * 100);
 
         // Compact
+        CompactDateShort.Text = DateTime.Now.ToString("MM/dd");
         CompactPeriod.Text = snapshot.PeriodText;
         CompactTime.Text = snapshot.TimeMain;
-        CompactSub.Text = $"{DateTime.Now:M/d} · {snapshot.WeekdayText.Replace("星期", "周")}";
+        CompactSub.Text = snapshot.WeekdayText;
 
         // Wide
+        WideDate.Text = $"{snapshot.WeekdayText} · {DateTime.Now:M月d日}";
+        WideWeekday.Text = $"{snapshot.PeriodText} · {pct}%";
         WideTimeMain.Text = snapshot.TimeMain;
         WideSeconds.Text = snapshot.Seconds;
-        WideWeekday.Text = snapshot.WeekdayText;
-        WideDate.Text = $"{DateTime.Now:M月d日} · {snapshot.PeriodText}";
 
         // Large
         LargePeriod.Text = $"{snapshot.WeekdayText.Replace("星期", "周")} · {snapshot.PeriodText}";
-        LargeWeekday.Text = $"全年进度";
+        LargeWeekday.Text = snapshot.WeekdayText;
         LargeTimeMain.Text = snapshot.TimeMain;
         LargeSeconds.Text = snapshot.Seconds;
         LargeDate.Text = snapshot.DateText;
-        LargeProgressText.Text = $"{(int)Math.Round(snapshot.DayProgress * 100)}%";
+        LargeProgressText.Text = $"{pct}%";
 
         UpdateProgressWidths();
     }
 
     private void UpdateProgressWidths()
     {
+        double compactTrack = CompactProgressTrack.ActualWidth > 0 ? CompactProgressTrack.ActualWidth : Math.Max(40, ActualWidth - 18);
+        CompactProgressBar.Width = Math.Max(4, compactTrack * _latest.DayProgress);
+
         double wideTrack = WideProgressTrack.ActualWidth > 0 ? WideProgressTrack.ActualWidth : Math.Max(40, ActualWidth - 28);
         WideProgressBar.Width = Math.Max(4, wideTrack * _latest.DayProgress);
 

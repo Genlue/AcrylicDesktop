@@ -54,8 +54,10 @@ public partial class CalendarWidget : UserControl
 
     private void ApplySnapshot(CalendarSnapshot snapshot)
     {
-        CompactHeader.Text = $"{snapshot.Month}月 · {snapshot.ShortWeekdayText}";
+        CompactHeader.Text = $"{snapshot.Month}月";
+        CompactWeek.Text = snapshot.ShortWeekdayText;
         CompactDay.Text = snapshot.Day.ToString();
+        CompactStats.Text = $"第{snapshot.WeekOfYear}周";
 
         WideMonthShort.Text = $"{snapshot.Month}月";
         WideDay.Text = snapshot.Day.ToString();

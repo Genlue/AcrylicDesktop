@@ -127,11 +127,11 @@ public partial class WeatherWidget : UserControl
         string minStr = $"{Math.Round(snapshot.TempMin):0}°";
 
         CompactTemp.Text = tempStr;
-        CompactCond.Text = snapshot.ConditionText;
+        CompactCond.Text = $"{snapshot.ConditionText} · {minStr}~{maxStr}";
 
         WideTemp.Text = tempStr;
         WideCondition.Text = $"{snapshot.ConditionText} · {minStr}~{maxStr}";
-        WideRange.Text = $"湿度 {snapshot.HumidityPercent}% · 风速 {Math.Round(snapshot.WindSpeedKmh):0}km/h";
+        WideRange.Text = $"湿度 {snapshot.HumidityPercent}% · 风 {Math.Round(snapshot.WindSpeedKmh):0}km/h";
         WideFeelsLike.Text = $"体感 {feelsStr}";
         WideCacheBadge.Visibility = snapshot.IsCachedOffline ? Visibility.Visible : Visibility.Collapsed;
 

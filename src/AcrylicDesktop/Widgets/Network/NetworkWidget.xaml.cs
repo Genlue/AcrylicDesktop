@@ -59,6 +59,7 @@ public partial class NetworkWidget : UserControl
         WideIpText.Text = snapshot.IsConnected ? snapshot.LocalIp : "未连接";
         WideDownText.Text = snapshot.DownloadText;
         WideUpText.Text = snapshot.UploadText;
+        WideNicText.Text = snapshot.IsConnected ? $"接口：{snapshot.InterfaceName}" : "等待网络连接";
 
         LargeStatusBadge.Text = snapshot.IsConnected ? "已连接" : "离线";
         LargeDownText.Text = snapshot.DownloadText;

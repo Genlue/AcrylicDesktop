@@ -63,10 +63,11 @@ public partial class SystemMonitorWidget : UserControl
 
         WideCpuVal.Text = $"{snapshot.CpuPercent}%";
         WideMemVal.Text = $"{snapshot.MemoryPercent}%";
-        WideMemLabel.Text = snapshot.MemoryTotalGb > 0 ? $"内存 {snapshot.MemoryUsedGb:0.0}G" : "内存";
+        WideMemLabel.Text = snapshot.MemoryTotalGb > 0 ? $"内存 {snapshot.MemoryUsedGb:0.0} / {snapshot.MemoryTotalGb:0.0} GB" : "内存";
+        WideUptimeText.Text = $"开机 {snapshot.UptimeText}";
         WideStatusBadge.Text = snapshot.HasBattery
             ? $"电量 {snapshot.BatteryPercent}%{(snapshot.IsCharging ? " ⚡" : "")}"
-            : $"运行 {snapshot.UptimeText}";
+            : "电源在线";
 
         LargeCpuVal.Text = $"{snapshot.CpuPercent}%";
         LargeMemVal.Text = $"{snapshot.MemoryPercent}%";

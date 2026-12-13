@@ -8,21 +8,25 @@
              SizeChanged="OnWidgetSizeChanged">
     <controls:AcrylicCard x:Name="CardContainer" Padding="14,10">
         <Grid>
-            <!-- COMPACT (1x1) -->
-            <StackPanel x:Name="CompactLayout"
-                        Visibility="Collapsed"
-                        VerticalAlignment="Center"
-                        HorizontalAlignment="Center">
-                <TextBlock x:Name="CompactCity"
-                           Text="北京"
-                           FontSize="11.5"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource SecondaryTextBrush}"
-                           HorizontalAlignment="Center"
-                           TextTrimming="CharacterEllipsis"
-                           MaxWidth="106"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,3,0,2">
-                    <Viewbox Width="26" Height="26" VerticalAlignment="Center" Margin="0,0,5,0">
+            <!-- COMPACT (1x1): Top city+icon, Middle temp, Bottom cond+range -->
+            <Grid x:Name="CompactLayout" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <TextBlock x:Name="CompactCity"
+                               Text="成都"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="72"
+                               VerticalAlignment="Center"
+                               DockPanel.Dock="Left"/>
+                    <Viewbox Width="22" Height="22" VerticalAlignment="Center" DockPanel.Dock="Right">
                         <Canvas Width="32" Height="32">
                             <Ellipse x:Name="CompactSunHalo" Width="22" Height="22" Canvas.Left="5" Canvas.Top="5" Opacity="0.22" Visibility="Collapsed">
                                 <Ellipse.Fill><SolidColorBrush Color="#FFFFB703"/></Ellipse.Fill>
@@ -31,39 +35,45 @@
                             <Path x:Name="CompactIconFront"/>
                         </Canvas>
                     </Viewbox>
-                    <TextBlock x:Name="CompactTemp"
-                               Text="9°"
-                               FontFamily="{StaticResource AppDisplayFontFamily}"
-                               FontSize="28"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryTextBrush}"
-                               Typography.NumeralAlignment="Tabular"
-                               VerticalAlignment="Center"/>
-                </StackPanel>
+                </DockPanel>
+
+                <TextBlock x:Name="CompactTemp"
+                           Grid.Row="1"
+                           Text="9°"
+                           FontFamily="{StaticResource AppDisplayFontFamily}"
+                           FontSize="38"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           Typography.NumeralAlignment="Tabular"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"/>
+
                 <TextBlock x:Name="CompactCond"
-                           Text="晴"
+                           Grid.Row="2"
+                           Text="阴 · 7°~9°"
                            FontSize="11"
-                           Foreground="{DynamicResource MutedTextBrush}"
-                           HorizontalAlignment="Center"/>
-            </StackPanel>
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
 
-            <!-- WIDE (2x1 / 3x1 / Sidebar) -->
+            <!-- WIDE (2x1 / 3x1 / Sidebar): 4-corner Apple Weather composition -->
             <Grid x:Name="WideLayout" Visibility="Visible">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                <!-- Top Row: City left, Rich Weather Icon right -->
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                         <TextBlock x:Name="WideCity"
                                    Text="获取位置..."
-                                   FontSize="14.5"
+                                   FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource PrimaryTextBrush}"
                                    TextTrimming="CharacterEllipsis"
-                                   MaxWidth="135"
-                                   VerticalAlignment="Center"/>
+                                   MaxWidth="160"/>
                         <Border x:Name="WideCacheBadge"
                                 Style="{StaticResource FluentBadgeStyle}"
                                 Margin="6,0,0,0"
@@ -72,45 +82,57 @@
                             <TextBlock Text="缓存" FontSize="9.5" Foreground="{DynamicResource MutedTextBrush}"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock x:Name="WideCondition"
-                               Text="同步中"
-                               FontSize="12"
-                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                    <TextBlock x:Name="WideRange"
-                               Text="湿度 --%"
-                               FontSize="11"
-                               Foreground="{DynamicResource MutedTextBrush}"
-                               Margin="0,2,0,0"/>
-                </StackPanel>
 
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Viewbox Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,6,0">
-                            <Canvas Width="32" Height="32">
-                                <Ellipse x:Name="WideSunHalo" Width="22" Height="22" Canvas.Left="5" Canvas.Top="5" Opacity="0.22" Visibility="Collapsed">
-                                    <Ellipse.Fill><SolidColorBrush Color="#FFFFB703"/></Ellipse.Fill>
-                                </Ellipse>
-                                <Path x:Name="WideIconBack" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                <Path x:Name="WideIconFront"/>
-                            </Canvas>
-                        </Viewbox>
+                    <Viewbox Width="34" Height="34" DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Canvas Width="32" Height="32">
+                            <Ellipse x:Name="WideSunHalo" Width="22" Height="22" Canvas.Left="5" Canvas.Top="5" Opacity="0.22" Visibility="Collapsed">
+                                <Ellipse.Fill><SolidColorBrush Color="#FFFFB703"/></Ellipse.Fill>
+                            </Ellipse>
+                            <Path x:Name="WideIconBack" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path x:Name="WideIconFront"/>
+                        </Canvas>
+                    </Viewbox>
+                </DockPanel>
+
+                <!-- Bottom Row: Big Hero Temp left, Condition + Range + Humidity right -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Bottom">
                         <TextBlock x:Name="WideTemp"
                                    Text="--°"
                                    FontFamily="{StaticResource AppDisplayFontFamily}"
-                                   FontSize="36"
+                                   FontSize="44"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource PrimaryTextBrush}"
                                    Typography.NumeralAlignment="Tabular"
-                                   VerticalAlignment="Center"
-                                   LineHeight="38"/>
+                                   LineHeight="44"/>
+                        <TextBlock x:Name="WideFeelsLike"
+                                   Text="体感 --°"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   VerticalAlignment="Bottom"
+                                   Margin="6,0,0,6"/>
                     </StackPanel>
-                    <TextBlock x:Name="WideFeelsLike"
-                               Text="体感 --°"
-                               FontSize="11"
-                               Foreground="{DynamicResource MutedTextBrush}"
-                               HorizontalAlignment="Right"
-                               Margin="0,2,0,0"/>
-                </StackPanel>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                        <TextBlock x:Name="WideCondition"
+                                   Text="同步中"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="WideRange"
+                                   Text="湿度 --%"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   HorizontalAlignment="Right"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Grid>
             </Grid>
 
             <!-- LARGE (2x2 / 3x2) -->
@@ -126,7 +148,7 @@
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                         <TextBlock x:Name="LargeCity"
                                    Text="获取位置..."
-                                   FontSize="14.5"
+                                   FontSize="15.5"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                         <Border x:Name="LargeCacheBadge"
@@ -137,10 +159,10 @@
                             <TextBlock Text="缓存" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"/>
                         </Border>
                     </StackPanel>
-                    <Border Style="{StaticResource FluentBadgeStyle}" Padding="7,2" DockPanel.Dock="Right">
+                    <Border Style="{StaticResource FluentBadgeStyle}" Padding="8,2" DockPanel.Dock="Right">
                         <TextBlock x:Name="LargeCondBadge"
                                    Text="晴"
-                                   FontSize="11"
+                                   FontSize="11.5"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource AccentBrush}"/>
                     </Border>
@@ -156,19 +178,19 @@
                         <TextBlock x:Name="LargeTemp"
                                    Text="--°"
                                    FontFamily="{StaticResource AppDisplayFontFamily}"
-                                   FontSize="48"
+                                   FontSize="54"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource PrimaryTextBrush}"
                                    Typography.NumeralAlignment="Tabular"
-                                   LineHeight="50"/>
+                                   LineHeight="56"/>
                         <TextBlock x:Name="LargeHighLow"
                                    Text="最高 --°  最低 --°"
-                                   FontSize="11.5"
+                                   FontSize="12"
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Margin="2,2,0,0"/>
                     </StackPanel>
 
-                    <Viewbox Grid.Column="1" Width="60" Height="60" VerticalAlignment="Center">
+                    <Viewbox Grid.Column="1" Width="64" Height="64" VerticalAlignment="Center">
                         <Canvas Width="32" Height="32">
                             <Ellipse x:Name="LargeSunHalo" Width="24" Height="24" Canvas.Left="4" Canvas.Top="4" Opacity="0.24" Visibility="Collapsed">
                                 <Ellipse.Fill><SolidColorBrush Color="#FFFFB703"/></Ellipse.Fill>
@@ -184,15 +206,15 @@
                 <UniformGrid Grid.Row="3" Columns="3">
                     <StackPanel HorizontalAlignment="Left">
                         <TextBlock Text="体感" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}"/>
-                        <TextBlock x:Name="LargeFeelsVal" Text="--°" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="LargeFeelsVal" Text="--°" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,1,0,0"/>
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="湿度" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="LargeHumidityVal" Text="--%" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="LargeHumidityVal" Text="--%" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Center" Margin="0,1,0,0"/>
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Right">
                         <TextBlock Text="风速" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Right"/>
-                        <TextBlock x:Name="LargeWindVal" Text="-- km/h" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="LargeWindVal" Text="-- km/h" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
                     </StackPanel>
                 </UniformGrid>
             </Grid>

@@ -163,13 +163,19 @@ public sealed class ThemeService : IDisposable
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(DwmSubKey);
+            if (key?.GetValue("AccentColor") is int abgr)
+            {
+                byte r = (byte)(abgr & 0xFF);
+                byte g = (byte)((abgr >> 8) & 0xFF);
+                byte b = (byte)((abgr >> 16) & 0xFF);
+                return AdjustAccentForTheme(Color.FromRgb(r, g, b), isDark);
+            }
             if (key?.GetValue("ColorizationColor") is int argb)
             {
                 byte r = (byte)((argb >> 16) & 0xFF);
                 byte g = (byte)((argb >> 8) & 0xFF);
                 byte b = (byte)(argb & 0xFF);
-                var raw = Color.FromRgb(r, g, b);
-                return AdjustAccentForTheme(raw, isDark);
+                return AdjustAccentForTheme(Color.FromRgb(r, g, b), isDark);
             }
         }
         catch

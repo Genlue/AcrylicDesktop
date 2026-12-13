@@ -9,51 +9,62 @@
     <controls:AcrylicCard x:Name="CardContainer" Padding="14,10">
         <Grid>
             <!-- COMPACT (1x1) -->
-            <StackPanel x:Name="CompactLayout" Visibility="Collapsed" VerticalAlignment="Center">
-                <TextBlock Text="系统负载" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5"/>
+            <Grid x:Name="CompactLayout" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-                <DockPanel Margin="0,0,0,2">
-                    <TextBlock Text="CPU" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="CompactCpuText" Text="0%" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right"/>
-                </DockPanel>
-                <Grid x:Name="CompactCpuTrack" Height="4" Margin="0,0,0,7">
-                    <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
-                    <Border x:Name="CompactCpuBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="20"/>
-                </Grid>
+                <TextBlock Grid.Row="0" Text="系统负载" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4"/>
 
-                <DockPanel Margin="0,0,0,2">
-                    <TextBlock Text="内存" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="CompactMemText" Text="0%" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right"/>
-                </DockPanel>
-                <Grid x:Name="CompactMemTrack" Height="4">
-                    <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
-                    <Border x:Name="CompactMemBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="30"/>
-                </Grid>
-            </StackPanel>
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                    <DockPanel Margin="0,0,0,3">
+                        <TextBlock Text="CPU" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
+                        <TextBlock x:Name="CompactCpuText" Text="0%" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <Grid x:Name="CompactCpuTrack" Height="4">
+                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
+                        <Border x:Name="CompactCpuBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="20"/>
+                    </Grid>
+                </StackPanel>
 
-            <!-- WIDE (2x1 / 3x1 / Sidebar) -->
+                <StackPanel Grid.Row="2" VerticalAlignment="Center">
+                    <DockPanel Margin="0,0,0,3">
+                        <TextBlock Text="内存" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
+                        <TextBlock x:Name="CompactMemText" Text="0%" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <Grid x:Name="CompactMemTrack" Height="4">
+                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
+                        <Border x:Name="CompactMemBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="30"/>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+
+            <!-- WIDE (2x1 / 3x1 / Sidebar): Full-height top/mid/bottom -->
             <Grid x:Name="WideLayout" Visibility="Visible">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,8">
-                    <TextBlock Text="系统监控" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="WideStatusBadge" Text="运行 0分" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" DockPanel.Dock="Right"/>
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <TextBlock Text="系统监控" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
+                    <TextBlock x:Name="WideStatusBadge" Text="运行 0分" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" VerticalAlignment="Center" DockPanel.Dock="Right"/>
                 </DockPanel>
 
                 <Grid Grid.Row="1" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <DockPanel Margin="0,0,0,5">
-                            <TextBlock Text="CPU" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
-                            <TextBlock x:Name="WideCpuVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right"/>
+                            <TextBlock Text="CPU" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
+                            <TextBlock x:Name="WideCpuVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right" LineHeight="26"/>
                         </DockPanel>
                         <Grid x:Name="WideCpuTrack" Height="4">
                             <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
@@ -61,12 +72,12 @@
                         </Grid>
                     </StackPanel>
 
-                    <Border Grid.Column="1" Width="1" Height="28" Background="{DynamicResource SeparatorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Grid.Column="1" Width="1" Height="34" Background="{DynamicResource SeparatorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
                         <DockPanel Margin="0,0,0,5">
-                            <TextBlock x:Name="WideMemLabel" Text="内存" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
-                            <TextBlock x:Name="WideMemVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right"/>
+                            <TextBlock Text="内存" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
+                            <TextBlock x:Name="WideMemVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right" LineHeight="26"/>
                         </DockPanel>
                         <Grid x:Name="WideMemTrack" Height="4">
                             <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
@@ -74,6 +85,11 @@
                         </Grid>
                     </StackPanel>
                 </Grid>
+
+                <DockPanel Grid.Row="2" LastChildFill="False">
+                    <TextBlock x:Name="WideMemLabel" Text="内存 0 / 0 GB" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
+                    <TextBlock x:Name="WideUptimeText" Text="已开机 0分" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Right"/>
+                </DockPanel>
             </Grid>
 
             <!-- LARGE (2x2 / 3x2) -->
@@ -85,17 +101,17 @@
                 </Grid.RowDefinitions>
 
                 <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock Text="系统性能监控" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
+                    <TextBlock Text="系统性能监控" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
                     <Border Style="{StaticResource FluentBadgeStyle}" Padding="7,2" DockPanel.Dock="Right">
-                        <TextBlock x:Name="LargePowerBadge" Text="电源在线" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock x:Name="LargePowerBadge" Text="电源在线" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                     </Border>
                 </DockPanel>
 
                 <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                    <StackPanel Margin="0,0,0,14">
-                        <DockPanel Margin="0,0,0,5">
-                            <TextBlock Text="处理器占用 (CPU)" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
-                            <TextBlock x:Name="LargeCpuVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right"/>
+                    <StackPanel Margin="0,0,0,16">
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="处理器占用 (CPU)" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
+                            <TextBlock x:Name="LargeCpuVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right"/>
                         </DockPanel>
                         <Grid x:Name="LargeCpuTrack" Height="5">
                             <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2.5"/>
@@ -104,9 +120,9 @@
                     </StackPanel>
 
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,5">
-                            <TextBlock x:Name="LargeMemSub" Text="物理内存" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
-                            <TextBlock x:Name="LargeMemVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right"/>
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock x:Name="LargeMemSub" Text="物理内存" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" DockPanel.Dock="Left"/>
+                            <TextBlock x:Name="LargeMemVal" Text="0%" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right"/>
                         </DockPanel>
                         <Grid x:Name="LargeMemTrack" Height="5">
                             <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2.5"/>
@@ -116,8 +132,8 @@
                 </StackPanel>
 
                 <DockPanel Grid.Row="2" LastChildFill="False">
-                    <TextBlock x:Name="LargeUptimeText" Text="已开机：0时0分" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="LargeMemDetail" Text="0 / 0 GB" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Right"/>
+                    <TextBlock x:Name="LargeUptimeText" Text="已开机：0时0分" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
+                    <TextBlock x:Name="LargeMemDetail" Text="0 / 0 GB" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Right"/>
                 </DockPanel>
             </Grid>
         </Grid>

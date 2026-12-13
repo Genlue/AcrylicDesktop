@@ -9,45 +9,58 @@
     <controls:AcrylicCard x:Name="CardContainer" Padding="14,10">
         <Grid>
             <!-- COMPACT (1x1) -->
-            <StackPanel x:Name="CompactLayout" Visibility="Collapsed" VerticalAlignment="Center">
-                <TextBlock Text="实时网速" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5"/>
-                <TextBlock Text="↓ 下载" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"/>
-                <TextBlock x:Name="CompactDownText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular" Margin="0,0,0,5"/>
-                <TextBlock Text="↑ 上传" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"/>
-                <TextBlock x:Name="CompactUpText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular"/>
-            </StackPanel>
+            <Grid x:Name="CompactLayout" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="实时网速" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                    <TextBlock Text="↓ 下载" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}"/>
+                    <TextBlock x:Name="CompactDownText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular"/>
+                </StackPanel>
+                <StackPanel Grid.Row="2" VerticalAlignment="Center">
+                    <TextBlock Text="↑ 上传" FontSize="10.5" Foreground="{DynamicResource MutedTextBrush}"/>
+                    <TextBlock x:Name="CompactUpText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular"/>
+                </StackPanel>
+            </Grid>
 
             <!-- WIDE (2x1 / 3x1 / Sidebar) -->
             <Grid x:Name="WideLayout" Visibility="Visible">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,8">
-                    <TextBlock Text="实时网速" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="WideIpText" Text="--" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" DockPanel.Dock="Right"/>
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <TextBlock Text="实时网速" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
+                    <TextBlock x:Name="WideIpText" Text="--" FontSize="11.5" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" VerticalAlignment="Center" DockPanel.Dock="Right"/>
                 </DockPanel>
 
                 <Grid Grid.Row="1" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="↓ 下载" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
-                        <TextBlock x:Name="WideDownText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular"/>
+                        <TextBlock Text="↓ 下载速率" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
+                        <TextBlock x:Name="WideDownText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular"/>
                     </StackPanel>
 
-                    <Border Grid.Column="1" Width="1" Height="28" Background="{DynamicResource SeparatorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Grid.Column="1" Width="1" Height="34" Background="{DynamicResource SeparatorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                        <TextBlock Text="↑ 上传" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
-                        <TextBlock x:Name="WideUpText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular"/>
+                        <TextBlock Text="↑ 上传速率" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
+                        <TextBlock x:Name="WideUpText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular"/>
                     </StackPanel>
                 </Grid>
+
+                <TextBlock x:Name="WideNicText" Grid.Row="2" Text="网络就绪" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis"/>
             </Grid>
 
             <!-- LARGE (2x2 / 3x2) -->
@@ -59,27 +72,27 @@
                 </Grid.RowDefinitions>
 
                 <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock Text="网络与连接" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
-                    <Border Style="{StaticResource FluentBadgeStyle}" Padding="7,2" DockPanel.Dock="Right">
-                        <TextBlock x:Name="LargeStatusBadge" Text="在线" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="网络与连接" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
+                    <Border Style="{StaticResource FluentBadgeStyle}" Padding="8,2" DockPanel.Dock="Right">
+                        <TextBlock x:Name="LargeStatusBadge" Text="在线" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                     </Border>
                 </DockPanel>
 
                 <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                    <StackPanel Margin="0,0,0,12">
-                        <TextBlock Text="↓ 当前下载速率" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
-                        <TextBlock x:Name="LargeDownText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular"/>
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="↓ 当前下载速率" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
+                        <TextBlock x:Name="LargeDownText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular"/>
                     </StackPanel>
-                    <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,0,0,12"/>
+                    <Border Height="1" Background="{DynamicResource SeparatorBrush}" Margin="0,0,0,14"/>
                     <StackPanel>
-                        <TextBlock Text="↑ 当前上传速率" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
-                        <TextBlock x:Name="LargeUpText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular"/>
+                        <TextBlock Text="↑ 当前上传速率" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,2"/>
+                        <TextBlock x:Name="LargeUpText" Text="0 KB/s" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular"/>
                     </StackPanel>
                 </StackPanel>
 
                 <DockPanel Grid.Row="2" LastChildFill="False">
-                    <TextBlock x:Name="LargeNicText" Text="网络适配器" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left" TextTrimming="CharacterEllipsis" MaxWidth="130"/>
-                    <TextBlock x:Name="LargeIpText" Text="--" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" DockPanel.Dock="Right"/>
+                    <TextBlock x:Name="LargeNicText" Text="网络适配器" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left" TextTrimming="CharacterEllipsis" MaxWidth="135"/>
+                    <TextBlock x:Name="LargeIpText" Text="--" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" DockPanel.Dock="Right"/>
                 </DockPanel>
             </Grid>
         </Grid>
