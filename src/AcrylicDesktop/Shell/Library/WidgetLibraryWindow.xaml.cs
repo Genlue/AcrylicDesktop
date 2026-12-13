@@ -371,7 +371,7 @@ public partial class WidgetLibraryWindow : Window
         }
         else
         {
-            _sidebarWindow.AddWidgetInstance(def.WidgetType, preset.SidebarHeightDip);
+            _sidebarWindow.AddWidgetInstance(def.WidgetType, preset.ColumnSpan, preset.RowSpan);
             ShowToast($"已添加「{def.DisplayName}」到侧边组件栏");
         }
     }

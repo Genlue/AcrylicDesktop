@@ -80,6 +80,8 @@ public sealed class SidebarConfig
 {
     public string Hotkey { get; set; } = "Alt+W";
     public int Width { get; set; } = 380;
+    public int Columns { get; set; } = 2;
+    public int CellGap { get; set; } = 10;
     public List<SidebarWidgetItemConfig> Widgets { get; set; } = [];
 
     /// <summary>
@@ -92,6 +94,10 @@ public sealed class SidebarWidgetItemConfig
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string WidgetType { get; set; } = string.Empty;
+    public int Column { get; set; }
+    public int Row { get; set; }
+    public int ColumnSpan { get; set; } = 2;
+    public int RowSpan { get; set; } = 1;
     public int HeightDip { get; set; } = 136;
     public string? CustomCity { get; set; }
 }

@@ -33,8 +33,13 @@
             </Grid.RowDefinitions>
 
             <!-- Header -->
-            <DockPanel Grid.Row="0" LastChildFill="False">
-                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <TextBlock Text="快捷组件栏"
                                FontFamily="{StaticResource AppDisplayFontFamily}"
                                FontSize="17"
@@ -43,30 +48,31 @@
                     <TextBlock x:Name="SubtitleText"
                                Text="按 Alt+W 或 Esc 收起"
                                FontSize="11.5"
+                               TextTrimming="CharacterEllipsis"
                                Foreground="{DynamicResource MutedTextBrush}"
                                Margin="0,2,0,0"/>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="OpenLibraryBtn"
                             Content="+ 组件库"
-                            Padding="10,5"
-                            Margin="0,0,6,0"
+                            Padding="9,5"
+                            Margin="0,0,5,0"
                             FontSize="12"
                             Style="{StaticResource FluentAccentButtonStyle}"
                             ToolTip="从组件库添加小组件到侧边栏"
                             Click="OnOpenLibraryClick"/>
                     <Button x:Name="EditToggleBtn"
                             Content="编辑"
-                            Padding="10,5"
-                            Margin="0,0,6,0"
+                            Padding="9,5"
+                            Margin="0,0,5,0"
                             FontSize="12"
                             Style="{StaticResource FluentButtonStyle}"
-                            ToolTip="调整侧边栏组件顺序、城市或移除"
+                            ToolTip="在网格中拖拽移动、缩放或管理侧边栏小组件"
                             Click="OnToggleEditClick"/>
                     <Button Content="设置"
-                            Padding="10,5"
-                            Margin="0,0,6,0"
+                            Padding="9,5"
+                            Margin="0,0,5,0"
                             FontSize="12"
                             Style="{StaticResource FluentButtonStyle}"
                             Click="OnOpenSettingsClick"/>
@@ -77,11 +83,26 @@
                             Style="{StaticResource FluentButtonStyle}"
                             Click="OnCloseClick"/>
                 </StackPanel>
-            </DockPanel>
+            </Grid>
 
-            <!-- Scrollable widgets stack -->
-            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                <StackPanel x:Name="WidgetsStack"/>
+            <!-- Scrollable grid canvas -->
+            <ScrollViewer x:Name="WidgetsScrollViewer"
+                          Grid.Row="2"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          ScrollChanged="OnScrollViewerScrollChanged">
+                <Grid>
+                    <Canvas x:Name="WidgetsCanvas"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"/>
+                    <TextBlock x:Name="EmptyStateText"
+                               Text="侧边栏暂无组件，点击右上角“+ 组件库”添加你需要的卡片。"
+                               FontSize="13"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               TextWrapping="Wrap"
+                               Margin="4,24,4,0"
+                               Visibility="Collapsed"/>
+                </Grid>
             </ScrollViewer>
         </Grid>
     </Border>

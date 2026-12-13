@@ -255,6 +255,58 @@ Assert(!GridLayoutEngine.Overlaps(
     shrinkWidgets[1].Column, shrinkWidgets[1].Row, shrinkWidgets[1].ColumnSpan, shrinkWidgets[1].RowSpan),
     "RealignWidgetsToGrid prevents widget overlap after grid resize");
 
+// 6b. Sidebar GridLayoutEngine & legacy Sidebar migration
+var sbMetrics = GridLayoutEngine.ComputeSidebarMetrics(346, columns: 2, cellGapDip: 10, widgetBottomRow: 2, minVisibleRows: 5);
+var sb1x1 = GridLayoutEngine.GetSidebarCellBoundsDip(sbMetrics, 0, 0, 1, 1);
+var sb2x1 = GridLayoutEngine.GetSidebarCellBoundsDip(sbMetrics, 0, 1, 2, 1);
+Assert(Math.Abs(sb1x1.Width - sb1x1.Height) < 0.01 && Math.Abs(sb1x1.Width - 168) < 0.01,
+    $"Sidebar 1x1 cell is square ({sb1x1.Width:F0}x{sb1x1.Height:F0})");
+Assert(Math.Abs(sb2x1.Width - 346) < 0.01 && sbMetrics.Rows == 5,
+    $"Sidebar 2x1 spans full usable width ({sb2x1.Width:F0}) with min visible rows");
+
+var (sbCol, sbRow) = GridLayoutEngine.SnapSidebarDragToGrid(sbMetrics, sb1x1.Width + 12, 4, 1, 1);
+Assert(sbCol == 1 && sbRow == 0, "SnapSidebarDragToGrid snaps into second column");
+var (sbSpanC, sbSpanR) = GridLayoutEngine.SnapSidebarResizeToGrid(sbMetrics, 0, 340, 340);
+Assert(sbSpanC == 2 && sbSpanR == 2, "SnapSidebarResizeToGrid snaps 2x2 correctly");
+
+var sbItems = new List<SidebarWidgetItemConfig>
+{
+    new() { Id = "s1", WidgetType = "clock", Column = 0, Row = 0, ColumnSpan = 1, RowSpan = 1 },
+    new() { Id = "s2", WidgetType = "weather", Column = 0, Row = 0, ColumnSpan = 1, RowSpan = 1 }
+};
+GridLayoutEngine.RealignSidebarWidgets(2, sbItems);
+Assert(sbItems[0].Column == 0 && sbItems[0].Row == 0 && sbItems[1].Column == 1 && sbItems[1].Row == 0,
+    "RealignSidebarWidgets places two 1x1 cards side-by-side without overlap");
+
+// Legacy sidebar config migration without row/column fields
+string legacyDir = Path.Combine(Path.GetTempPath(), "AcrylicLegacySidebar_" + Guid.NewGuid().ToString("N"));
+string legacyPath = Path.Combine(legacyDir, "config.json");
+try
+{
+    Directory.CreateDirectory(legacyDir);
+    File.WriteAllText(legacyPath, """
+    {
+      "sidebar": {
+        "hotkey": "Alt+W",
+        "width": 380,
+        "widgets": [
+          { "id": "a", "widgetType": "clock", "heightDip": 136 },
+          { "id": "b", "widgetType": "weather", "heightDip": 200 }
+        ]
+      }
+    }
+    """);
+    var migrated = new SettingsService(legacyPath);
+    var mw = migrated.Current.Sidebar.Widgets;
+    Assert(mw.Count == 2 && !GridLayoutEngine.Overlaps(mw[0].Column, mw[0].Row, mw[0].ColumnSpan, mw[0].RowSpan, mw[1].Column, mw[1].Row, mw[1].ColumnSpan, mw[1].RowSpan)
+           && mw[1].RowSpan == 2,
+        "SettingsService migrates legacy Sidebar widgets onto non-overlapping grid rows");
+}
+finally
+{
+    if (Directory.Exists(legacyDir)) Directory.Delete(legacyDir, recursive: true);
+}
+
 // 7. Live monitor enumeration via Win32
 var monitors = MonitorService.EnumerateMonitors();
 Assert(monitors.Count >= 1, $"EnumerateMonitors returns at least 1 monitor (found {monitors.Count})");

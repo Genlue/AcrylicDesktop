@@ -143,8 +143,7 @@ public partial class SoftwareSettingsWindow : Window
 
         _pendingHotkeyText = cfg.Sidebar.Hotkey;
         HotkeyTextBox.Text = cfg.Sidebar.Hotkey;
-        SidebarWidthSlider.Value = Math.Clamp(cfg.Sidebar.Width, 360, 420);
-        SidebarWidthValueText.Text = $"{(int)SidebarWidthSlider.Value} px";
+        LoadSidebarGridControls();
         RebuildSidebarWidgetsList();
 
         CityTextBox.Text = string.Equals(cfg.Weather.CityQuery, "auto", StringComparison.OrdinalIgnoreCase)
@@ -296,7 +295,8 @@ public partial class SoftwareSettingsWindow : Window
             var def = _widgetRegistry.Get(item.WidgetType);
             string title = def?.DisplayName ?? item.WidgetType;
             string cityInfo = string.IsNullOrWhiteSpace(item.CustomCity) ? "跟随默认城市" : $"独立城市:{item.CustomCity}";
-            string sub = def?.SupportsCustomCity == true ? $"{cityInfo} · 高度 {item.HeightDip}px" : $"高度 {item.HeightDip}px";
+            string gridInfo = $"位置 ({item.Column + 1}, {item.Row + 1}) · 大小 {item.ColumnSpan}×{item.RowSpan}";
+            string sub = def?.SupportsCustomCity == true ? $"{gridInfo} · {cityInfo}" : gridInfo;
 
             var row = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 4, 0, 4) };
             var textStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -307,20 +307,6 @@ public partial class SoftwareSettingsWindow : Window
 
             var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             string capturedId = item.Id;
-
-            if (i > 0)
-            {
-                var upBtn = new Button { Content = "↑", Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 4, 0), FontSize = 11.5, Style = btnStyle };
-                upBtn.Click += (_, _) => _sidebarWindow.MoveWidgetInstance(capturedId, -1);
-                actions.Children.Add(upBtn);
-            }
-
-            if (i < items.Count - 1)
-            {
-                var downBtn = new Button { Content = "↓", Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 4, 0), FontSize = 11.5, Style = btnStyle };
-                downBtn.Click += (_, _) => _sidebarWindow.MoveWidgetInstance(capturedId, 1);
-                actions.Children.Add(downBtn);
-            }
 
             if (def?.SupportsCustomCity == true)
             {
@@ -534,12 +520,64 @@ public partial class SoftwareSettingsWindow : Window
         _sidebarWindow.SlideInOnCursorMonitor();
     }
 
-    private void OnSidebarWidthChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    private void LoadSidebarGridControls()
+    {
+        _suppressEvents = true;
+        var sidebar = _settingsService.Current.Sidebar;
+        SidebarWidthSlider.Value = Math.Clamp(sidebar.Width, 360, 460);
+        SidebarColumnsSlider.Value = Math.Clamp(sidebar.Columns, 2, 4);
+        SidebarGapSlider.Value = Math.Clamp(sidebar.CellGap, 4, 20);
+        UpdateSidebarGridTexts();
+        _suppressEvents = false;
+    }
+
+    private void UpdateSidebarGridTexts()
+    {
+        int w = (int)SidebarWidthSlider.Value;
+        int cols = (int)SidebarColumnsSlider.Value;
+        int gap = (int)SidebarGapSlider.Value;
+        SidebarWidthValueText.Text = $"{w} px";
+        SidebarColumnsValueText.Text = $"{cols} 列";
+        SidebarGapValueText.Text = $"{gap} px";
+
+        var metrics = GridLayoutEngine.ComputeSidebarMetrics(w - 34.0, cols, gap, 1);
+        int cellDip = (int)Math.Round(metrics.CellSize);
+        SidebarSquareInfoText.Text = $"单格正方形：{cellDip} × {cellDip} (逻辑像素)";
+    }
+
+    private void OnSidebarGridSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_suppressEvents || !IsLoaded) return;
         int w = (int)SidebarWidthSlider.Value;
-        SidebarWidthValueText.Text = $"{w} px";
+        int cols = (int)SidebarColumnsSlider.Value;
+        int gap = (int)SidebarGapSlider.Value;
+        UpdateSidebarGridTexts();
+
         _settingsService.Update(cfg => cfg.Sidebar.Width = w);
+        _sidebarWindow.ApplyGridConfig(cols, gap);
+    }
+
+    private void OnEditSidebarGridClick(object sender, RoutedEventArgs e)
+    {
+        _sidebarWindow.SlideInInEditMode();
+    }
+
+    private void OnRealignSidebarGridClick(object sender, RoutedEventArgs e)
+    {
+        _sidebarWindow.RealignGrid();
+    }
+
+    private void OnResetSidebarGridClick(object sender, RoutedEventArgs e)
+    {
+        _suppressEvents = true;
+        SidebarWidthSlider.Value = 380;
+        SidebarColumnsSlider.Value = 2;
+        SidebarGapSlider.Value = 10;
+        UpdateSidebarGridTexts();
+        _suppressEvents = false;
+
+        _settingsService.Update(cfg => cfg.Sidebar.Width = 380);
+        _sidebarWindow.ApplyGridConfig(2, 10);
     }
 
     private async void OnApplyCityClick(object sender, RoutedEventArgs e)

@@ -225,14 +225,33 @@
                                 </StackPanel>
                             </Border>
 
-                            <TextBlock Text="侧边栏宽度" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,8"/>
+                            <TextBlock Text="侧边栏宽度与网格布局" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,8"/>
                             <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,14">
                                 <StackPanel>
-                                    <DockPanel Margin="0,0,0,6">
+                                    <DockPanel Margin="0,0,0,4">
                                         <TextBlock Text="呼出时从鼠标所在屏幕右侧滑出的宽度" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
                                         <TextBlock x:Name="SidebarWidthValueText" Text="380 px" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                     </DockPanel>
-                                    <Slider x:Name="SidebarWidthSlider" Minimum="360" Maximum="420" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="OnSidebarWidthChanged"/>
+                                    <Slider x:Name="SidebarWidthSlider" Minimum="360" Maximum="460" TickFrequency="10" IsSnapToTickEnabled="True" Margin="0,0,0,10" ValueChanged="OnSidebarGridSliderChanged"/>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="侧边栏网格列数（以正方形格为单位）" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
+                                        <TextBlock x:Name="SidebarColumnsValueText" Text="2 列" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SidebarColumnsSlider" Minimum="2" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,4" ValueChanged="OnSidebarGridSliderChanged"/>
+                                    <TextBlock x:Name="SidebarSquareInfoText" Text="单格正方形：173 × 173 (逻辑像素)" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,10"/>
+
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="单元格间距" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
+                                        <TextBlock x:Name="SidebarGapValueText" Text="10 px" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SidebarGapSlider" Minimum="4" Maximum="20" TickFrequency="2" IsSnapToTickEnabled="True" Margin="0,0,0,10" ValueChanged="OnSidebarGridSliderChanged"/>
+
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="呼出并编辑网格" Margin="0,0,8,0" Style="{StaticResource FluentButtonStyle}" Click="OnEditSidebarGridClick"/>
+                                        <Button Content="重新对齐" Margin="0,0,8,0" Style="{StaticResource FluentButtonStyle}" Click="OnRealignSidebarGridClick"/>
+                                        <Button Content="恢复默认" Style="{StaticResource FluentButtonStyle}" Click="OnResetSidebarGridClick"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 
