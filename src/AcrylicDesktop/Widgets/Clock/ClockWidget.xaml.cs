@@ -46,7 +46,7 @@ public partial class ClockWidget : UserControl
         CompactLayout.Visibility = mode == WidgetLayoutMode.Compact ? Visibility.Visible : Visibility.Collapsed;
         WideLayout.Visibility = mode == WidgetLayoutMode.Wide ? Visibility.Visible : Visibility.Collapsed;
         LargeLayout.Visibility = mode == WidgetLayoutMode.Large ? Visibility.Visible : Visibility.Collapsed;
-        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(8) : new Thickness(14, 10, 14, 10);
+        CardContainer.Padding = mode == WidgetLayoutMode.Compact ? new Thickness(8) : new Thickness(12, 10, 12, 10);
     }
 
     private void OnSnapshotChanged(object? sender, ClockSnapshot snapshot)
@@ -84,14 +84,9 @@ public partial class ClockWidget : UserControl
 
     private void UpdateProgressWidths()
     {
-        double compactTrack = CompactProgressTrack.ActualWidth > 0 ? CompactProgressTrack.ActualWidth : Math.Max(40, ActualWidth - 18);
-        CompactProgressBar.Width = Math.Max(4, compactTrack * _latest.DayProgress);
-
-        double wideTrack = WideProgressTrack.ActualWidth > 0 ? WideProgressTrack.ActualWidth : Math.Max(40, ActualWidth - 28);
-        WideProgressBar.Width = Math.Max(4, wideTrack * _latest.DayProgress);
-
-        double largeTrack = LargeProgressTrack.ActualWidth > 0 ? LargeProgressTrack.ActualWidth : Math.Max(60, ActualWidth - 28);
-        LargeProgressFill.Width = Math.Max(6, largeTrack * _latest.DayProgress);
+        CompactProgressBar.Width = Math.Max(4, 118.0 * _latest.DayProgress);
+        WideProgressBar.Width = Math.Max(4, 254.0 * _latest.DayProgress);
+        LargeProgressFill.Width = Math.Max(6, 254.0 * _latest.DayProgress);
     }
 }
 

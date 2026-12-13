@@ -85,18 +85,12 @@ public partial class SystemMonitorWidget : UserControl
         double cpuRatio = Math.Clamp(_latest.CpuPercent / 100.0, 0.04, 1.0);
         double memRatio = Math.Clamp(_latest.MemoryPercent / 100.0, 0.04, 1.0);
 
-        SetBarWidth(CompactCpuTrack, CompactCpuBar, cpuRatio, 90);
-        SetBarWidth(CompactMemTrack, CompactMemBar, memRatio, 90);
-        SetBarWidth(WideCpuTrack, WideCpuBar, cpuRatio, 100);
-        SetBarWidth(WideMemTrack, WideMemBar, memRatio, 100);
-        SetBarWidth(LargeCpuTrack, LargeCpuBar, cpuRatio, 200);
-        SetBarWidth(LargeMemTrack, LargeMemBar, memRatio, 200);
-    }
-
-    private static void SetBarWidth(FrameworkElement track, FrameworkElement bar, double ratio, double fallbackWidth)
-    {
-        double w = track.ActualWidth > 0 ? track.ActualWidth : fallbackWidth;
-        bar.Width = Math.Max(4, w * ratio);
+        CompactCpuBar.Width = Math.Max(4, 118.0 * cpuRatio);
+        CompactMemBar.Width = Math.Max(4, 118.0 * memRatio);
+        WideCpuBar.Width = Math.Max(4, 119.0 * cpuRatio);
+        WideMemBar.Width = Math.Max(4, 119.0 * memRatio);
+        LargeCpuBar.Width = Math.Max(6, 254.0 * cpuRatio);
+        LargeMemBar.Width = Math.Max(6, 254.0 * memRatio);
     }
 }
 

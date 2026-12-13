@@ -6,135 +6,84 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
              SizeChanged="OnWidgetSizeChanged">
-    <controls:AcrylicCard x:Name="CardContainer" Padding="14,10">
+    <controls:AcrylicCard x:Name="CardContainer" Padding="10">
         <Grid>
             <!-- COMPACT (1x1) -->
-            <Grid x:Name="CompactLayout" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <Viewbox x:Name="CompactLayout" Visibility="Collapsed" Stretch="Uniform">
+                <Grid Width="118" Height="118">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock x:Name="CompactDateShort" Text="12/13" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="CompactPeriod" Text="中午" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" DockPanel.Dock="Right"/>
-                </DockPanel>
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <TextBlock x:Name="CompactDateShort" Text="12/13" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" DockPanel.Dock="Left"/>
+                        <TextBlock x:Name="CompactPeriod" Text="中午" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" DockPanel.Dock="Right"/>
+                    </DockPanel>
 
-                <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock x:Name="CompactTime"
-                               Text="13:55"
-                               FontFamily="{StaticResource AppDisplayFontFamily}"
-                               FontSize="34"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryTextBrush}"
-                               Typography.NumeralAlignment="Tabular"/>
-                </StackPanel>
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock x:Name="CompactTime"
+                                   Text="14:00"
+                                   FontFamily="{StaticResource AppDisplayFontFamily}"
+                                   FontSize="40"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Typography.NumeralAlignment="Tabular"
+                                   HorizontalAlignment="Center"
+                                   LineHeight="42"/>
+                        <TextBlock x:Name="CompactSub"
+                                   Text="星期日"
+                                   FontSize="12.5"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
 
-                <StackPanel Grid.Row="2">
-                    <TextBlock x:Name="CompactSub"
-                               Text="星期日"
-                               FontSize="11"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
-                               HorizontalAlignment="Center"
-                               Margin="0,0,0,4"/>
-                    <Grid x:Name="CompactProgressTrack" Height="3">
-                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="1.5"/>
-                        <Border x:Name="CompactProgressBar" Background="{DynamicResource AccentBrush}" CornerRadius="1.5" HorizontalAlignment="Left" Width="40"/>
+                    <Grid x:Name="CompactProgressTrack" Grid.Row="2" Height="4">
+                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
+                        <Border x:Name="CompactProgressBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="60"/>
                     </Grid>
-                </StackPanel>
-            </Grid>
+                </Grid>
+            </Viewbox>
 
             <!-- WIDE (2x1 / 3x1 / Sidebar) -->
-            <Grid x:Name="WideLayout" Visibility="Visible">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <Viewbox x:Name="WideLayout" Visibility="Visible" Stretch="Uniform">
+                <Grid Width="254" Height="114">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock x:Name="WideDate"
-                               Text="星期日 · 12月13日"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
-                               DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="WideWeekday"
-                               Text="中午 · 58%"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AccentBrush}"
-                               DockPanel.Dock="Right"/>
-                </DockPanel>
-
-                <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                    <TextBlock x:Name="WideTimeMain"
-                               Text="13:55"
-                               FontFamily="{StaticResource AppDisplayFontFamily}"
-                               FontSize="50"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryTextBrush}"
-                               Typography.NumeralAlignment="Tabular"
-                               LineHeight="52"/>
-                    <TextBlock x:Name="WideSeconds"
-                               Text="37"
-                               Margin="7,0,0,8"
-                               FontFamily="{StaticResource AppDisplayFontFamily}"
-                               FontSize="18"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource AccentBrush}"
-                               VerticalAlignment="Bottom"
-                               Typography.NumeralAlignment="Tabular"/>
-                </StackPanel>
-
-                <Grid x:Name="WideProgressTrack" Grid.Row="2" Height="4">
-                    <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
-                    <Border x:Name="WideProgressBar"
-                            Background="{DynamicResource AccentBrush}"
-                            CornerRadius="2"
-                            HorizontalAlignment="Left"
-                            Width="80"/>
-                </Grid>
-            </Grid>
-
-            <!-- LARGE (2x2 / 3x2) -->
-            <Grid x:Name="LargeLayout" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock x:Name="LargeDate"
-                               Text="2026年12月13日"
-                               FontSize="13.5"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
-                               VerticalAlignment="Center"
-                               DockPanel.Dock="Left"/>
-                    <Border Style="{StaticResource FluentBadgeStyle}" Padding="8,3" DockPanel.Dock="Right">
-                        <TextBlock x:Name="LargePeriod"
-                                   Text="星期日 · 中午"
-                                   FontSize="11.5"
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <TextBlock x:Name="WideDate"
+                                   Text="星期日 · 12月13日"
+                                   FontSize="13.5"
                                    FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentBrush}"/>
-                    </Border>
-                </DockPanel>
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   DockPanel.Dock="Left"/>
+                        <TextBlock x:Name="WideWeekday"
+                                   Text="中午 · 58%"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   DockPanel.Dock="Right"/>
+                    </DockPanel>
 
-                <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <TextBlock x:Name="LargeTimeMain"
-                                   Text="13:55"
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock x:Name="WideTimeMain"
+                                   Text="14:00"
                                    FontFamily="{StaticResource AppDisplayFontFamily}"
-                                   FontSize="64"
-                                   FontWeight="SemiBold"
+                                   FontSize="60"
+                                   FontWeight="Bold"
                                    Foreground="{DynamicResource PrimaryTextBrush}"
-                                   Typography.NumeralAlignment="Tabular"/>
-                        <TextBlock x:Name="LargeSeconds"
+                                   Typography.NumeralAlignment="Tabular"
+                                   LineHeight="60"/>
+                        <TextBlock x:Name="WideSeconds"
                                    Text="37"
-                                   Margin="8,0,0,12"
+                                   Margin="7,0,0,9"
                                    FontFamily="{StaticResource AppDisplayFontFamily}"
                                    FontSize="22"
                                    FontWeight="SemiBold"
@@ -142,28 +91,87 @@
                                    VerticalAlignment="Bottom"
                                    Typography.NumeralAlignment="Tabular"/>
                     </StackPanel>
-                    <TextBlock x:Name="LargeWeekday"
-                               Text="星期日"
-                               FontSize="14"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
-                               HorizontalAlignment="Center"/>
-                </StackPanel>
 
-                <StackPanel Grid.Row="2">
-                    <DockPanel Margin="0,0,0,5">
-                        <TextBlock Text="今日时间进度" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
-                        <TextBlock x:Name="LargeProgressText" Text="58%" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
-                    </DockPanel>
-                    <Grid x:Name="LargeProgressTrack" Height="5">
-                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2.5"/>
-                        <Border x:Name="LargeProgressFill"
+                    <Grid x:Name="WideProgressTrack" Grid.Row="2" Height="4">
+                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
+                        <Border x:Name="WideProgressBar"
                                 Background="{DynamicResource AccentBrush}"
-                                CornerRadius="2.5"
+                                CornerRadius="2"
                                 HorizontalAlignment="Left"
-                                Width="80"/>
+                                Width="120"/>
                     </Grid>
-                </StackPanel>
-            </Grid>
+                </Grid>
+            </Viewbox>
+
+            <!-- LARGE (2x2 / 3x2) -->
+            <Viewbox x:Name="LargeLayout" Visibility="Collapsed" Stretch="Uniform">
+                <Grid Width="254" Height="254">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <TextBlock x:Name="LargeDate"
+                                   Text="2026年12月13日"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center"
+                                   DockPanel.Dock="Left"/>
+                        <Border Style="{StaticResource FluentBadgeStyle}" Padding="9,3" DockPanel.Dock="Right">
+                            <TextBlock x:Name="LargePeriod"
+                                       Text="周日 · 中午"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </DockPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock x:Name="LargeTimeMain"
+                                       Text="14:00"
+                                       FontFamily="{StaticResource AppDisplayFontFamily}"
+                                       FontSize="76"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="LargeSeconds"
+                                       Text="37"
+                                       Margin="8,0,0,14"
+                                       FontFamily="{StaticResource AppDisplayFontFamily}"
+                                       FontSize="26"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       VerticalAlignment="Bottom"
+                                       Typography.NumeralAlignment="Tabular"/>
+                        </StackPanel>
+                        <TextBlock x:Name="LargeWeekday"
+                                   Text="星期日"
+                                   FontSize="16"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="今日时间进度" FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" DockPanel.Dock="Left"/>
+                            <TextBlock x:Name="LargeProgressText" Text="58%" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <Grid x:Name="LargeProgressTrack" Height="6">
+                            <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="3"/>
+                            <Border x:Name="LargeProgressFill"
+                                    Background="{DynamicResource AccentBrush}"
+                                    CornerRadius="3"
+                                    HorizontalAlignment="Left"
+                                    Width="140"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Viewbox>
         </Grid>
     </controls:AcrylicCard>
 </UserControl>

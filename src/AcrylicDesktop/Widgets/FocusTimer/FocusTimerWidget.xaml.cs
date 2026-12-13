@@ -79,11 +79,8 @@ public partial class FocusTimerWidget : UserControl
 
     private void UpdateProgressBars()
     {
-        double wTrack = WideProgressTrack.ActualWidth > 0 ? WideProgressTrack.ActualWidth : Math.Max(40, ActualWidth - 28);
-        WideProgressBar.Width = Math.Max(4, wTrack * _latest.Progress);
-
-        double lTrack = LargeProgressTrack.ActualWidth > 0 ? LargeProgressTrack.ActualWidth : Math.Max(60, ActualWidth - 28);
-        LargeProgressBar.Width = Math.Max(4, lTrack * _latest.Progress);
+        WideProgressBar.Width = Math.Max(4, 254.0 * _latest.Progress);
+        LargeProgressBar.Width = Math.Max(4, 254.0 * _latest.Progress);
     }
 
     private void OnTogglePlayClick(object sender, RoutedEventArgs e) => _dataSource.ToggleStartPause();

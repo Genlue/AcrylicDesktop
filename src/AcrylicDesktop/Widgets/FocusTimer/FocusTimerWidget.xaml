@@ -6,107 +6,113 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
              SizeChanged="OnWidgetSizeChanged">
-    <controls:AcrylicCard x:Name="CardContainer" Padding="14,10">
+    <controls:AcrylicCard x:Name="CardContainer" Padding="10">
         <Grid>
             <!-- COMPACT (1x1) -->
-            <Grid x:Name="CompactLayout" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <Viewbox x:Name="CompactLayout" Visibility="Collapsed" Stretch="Uniform">
+                <Grid Width="118" Height="118">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <TextBlock x:Name="CompactModeText" Grid.Row="0" Text="专注" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
-                <TextBlock x:Name="CompactTimeText" Grid.Row="1" Text="25:00" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Button x:Name="CompactPlayBtn" Grid.Row="2" Content="▶ 开始" Padding="10,4" FontSize="11" Style="{StaticResource FluentAccentButtonStyle}" Click="OnTogglePlayClick"/>
-            </Grid>
+                    <TextBlock x:Name="CompactModeText" Grid.Row="0" Text="专注" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="CompactTimeText" Grid.Row="1" Text="25:00" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="36" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Button x:Name="CompactPlayBtn" Grid.Row="2" Content="▶ 开始" Padding="10,4" FontSize="11.5" Style="{StaticResource FluentAccentButtonStyle}" Click="OnTogglePlayClick"/>
+                </Grid>
+            </Viewbox>
 
             <!-- WIDE (2x1 / 3x1 / Sidebar) -->
-            <Grid x:Name="WideLayout" Visibility="Visible">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <Viewbox x:Name="WideLayout" Visibility="Visible" Stretch="Uniform">
+                <Grid Width="254" Height="114">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock x:Name="WideModeText" Text="番茄专注" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
-                    <TextBlock x:Name="WideSessionsText" Text=" · 已完成 0 轮" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" DockPanel.Dock="Right"/>
-                </DockPanel>
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <TextBlock x:Name="WideModeText" Text="番茄专注" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left"/>
+                        <TextBlock x:Name="WideSessionsText" Text=" · 已完成 0 轮" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" DockPanel.Dock="Right"/>
+                    </DockPanel>
 
-                <Grid Grid.Row="1" VerticalAlignment="Center">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Row="1" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <TextBlock x:Name="WideTimeText"
-                               Grid.Column="0"
-                               Text="25:00"
-                               FontFamily="{StaticResource AppDisplayFontFamily}"
-                               FontSize="42"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryTextBrush}"
-                               Typography.NumeralAlignment="Tabular"
-                               VerticalAlignment="Center"/>
+                        <TextBlock x:Name="WideTimeText"
+                                   Grid.Column="0"
+                                   Text="25:00"
+                                   FontFamily="{StaticResource AppDisplayFontFamily}"
+                                   FontSize="52"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Typography.NumeralAlignment="Tabular"
+                                   VerticalAlignment="Center"/>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="WidePlayBtn" Content="▶ 开始" Padding="12,5" Margin="0,0,6,0" Style="{StaticResource FluentAccentButtonStyle}" Click="OnTogglePlayClick"/>
-                        <Button Content="↺" Width="28" Height="28" Padding="0" Style="{StaticResource FluentButtonStyle}" ToolTip="重置" Click="OnResetClick"/>
-                    </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="WidePlayBtn" Content="▶ 开始" Padding="13,6" FontSize="12.5" Margin="0,0,6,0" Style="{StaticResource FluentAccentButtonStyle}" Click="OnTogglePlayClick"/>
+                            <Button Content="↺" Width="30" Height="30" Padding="0" Style="{StaticResource FluentButtonStyle}" ToolTip="重置" Click="OnResetClick"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid x:Name="WideProgressTrack" Grid.Row="2" Height="4">
+                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
+                        <Border x:Name="WideProgressBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="4"/>
+                    </Grid>
                 </Grid>
-
-                <Grid x:Name="WideProgressTrack" Grid.Row="2" Height="4">
-                    <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
-                    <Border x:Name="WideProgressBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="4"/>
-                </Grid>
-            </Grid>
+            </Viewbox>
 
             <!-- LARGE (2x2 / 3x2) -->
-            <Grid x:Name="LargeLayout" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <Viewbox x:Name="LargeLayout" Visibility="Collapsed" Stretch="Uniform">
+                <Grid Width="254" Height="254">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock x:Name="LargeModeText" Text="番茄专注" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Border Style="{StaticResource FluentBadgeStyle}" Padding="8,2" DockPanel.Dock="Right">
-                        <TextBlock x:Name="LargeSessionsText" Text="已完成 0 轮" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                    </Border>
-                </DockPanel>
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <TextBlock x:Name="LargeModeText" Text="番茄专注" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                        <Border Style="{StaticResource FluentBadgeStyle}" Padding="9,2" DockPanel.Dock="Right">
+                            <TextBlock x:Name="LargeSessionsText" Text="已完成 0 轮" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </DockPanel>
 
-                <TextBlock x:Name="LargeTimeText"
-                           Grid.Row="1"
-                           Text="25:00"
-                           FontFamily="{StaticResource AppDisplayFontFamily}"
-                           FontSize="52"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource PrimaryTextBrush}"
-                           Typography.NumeralAlignment="Tabular"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
+                    <TextBlock x:Name="LargeTimeText"
+                               Grid.Row="1"
+                               Text="25:00"
+                               FontFamily="{StaticResource AppDisplayFontFamily}"
+                               FontSize="66"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               Typography.NumeralAlignment="Tabular"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
 
-                <StackPanel Grid.Row="2" Margin="0,0,0,10">
-                    <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,8">
-                        <Button Content="15分" Padding="8,3" FontSize="11" Margin="0,0,5,0" Style="{StaticResource FluentButtonStyle}" Click="OnPreset15Click"/>
-                        <Button Content="25分" Padding="8,3" FontSize="11" Margin="0,0,5,0" Style="{StaticResource FluentButtonStyle}" Click="OnPreset25Click"/>
-                        <Button Content="45分" Padding="8,3" FontSize="11" Margin="0,0,5,0" Style="{StaticResource FluentButtonStyle}" Click="OnPreset45Click"/>
-                        <Button Content="休息" Padding="8,3" FontSize="11" Style="{StaticResource FluentButtonStyle}" Click="OnBreakClick"/>
-                    </WrapPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button x:Name="LargePlayBtn" Content="▶ 开始专注" Padding="16,6" Margin="0,0,8,0" Style="{StaticResource FluentAccentButtonStyle}" Click="OnTogglePlayClick"/>
-                        <Button Content="重置" Padding="12,6" Style="{StaticResource FluentButtonStyle}" Click="OnResetClick"/>
+                    <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,10">
+                            <Button Content="15分" Padding="9,4" FontSize="11.5" Margin="0,0,6,0" Style="{StaticResource FluentButtonStyle}" Click="OnPreset15Click"/>
+                            <Button Content="25分" Padding="9,4" FontSize="11.5" Margin="0,0,6,0" Style="{StaticResource FluentButtonStyle}" Click="OnPreset25Click"/>
+                            <Button Content="45分" Padding="9,4" FontSize="11.5" Margin="0,0,6,0" Style="{StaticResource FluentButtonStyle}" Click="OnPreset45Click"/>
+                            <Button Content="休息" Padding="9,4" FontSize="11.5" Style="{StaticResource FluentButtonStyle}" Click="OnBreakClick"/>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Button x:Name="LargePlayBtn" Content="▶ 开始专注" Padding="18,7" FontSize="13" Margin="0,0,8,0" Style="{StaticResource FluentAccentButtonStyle}" Click="OnTogglePlayClick"/>
+                            <Button Content="重置" Padding="14,7" FontSize="13" Style="{StaticResource FluentButtonStyle}" Click="OnResetClick"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
 
-                <Grid x:Name="LargeProgressTrack" Grid.Row="3" Height="4">
-                    <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2"/>
-                    <Border x:Name="LargeProgressBar" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Left" Width="4"/>
+                    <Grid x:Name="LargeProgressTrack" Grid.Row="3" Height="5">
+                        <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="2.5"/>
+                        <Border x:Name="LargeProgressBar" Background="{DynamicResource AccentBrush}" CornerRadius="2.5" HorizontalAlignment="Left" Width="4"/>
+                    </Grid>
                 </Grid>
-            </Grid>
+            </Viewbox>
         </Grid>
     </controls:AcrylicCard>
 </UserControl>

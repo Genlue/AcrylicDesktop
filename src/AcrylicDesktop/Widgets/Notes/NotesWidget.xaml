@@ -6,28 +6,30 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
              SizeChanged="OnWidgetSizeChanged">
-    <controls:AcrylicCard x:Name="CardContainer" Padding="14,10">
+    <controls:AcrylicCard x:Name="CardContainer" Padding="10">
         <Grid>
             <!-- COMPACT (1x1) -->
-            <Grid x:Name="CompactLayout" Visibility="Collapsed">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <Viewbox x:Name="CompactLayout" Visibility="Collapsed" Stretch="Uniform">
+                <Grid Width="118" Height="118">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False">
-                    <TextBlock Text="便签" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" DockPanel.Dock="Left" VerticalAlignment="Center"/>
-                    <Button Content="+" Width="20" Height="20" Padding="0" FontSize="12" Style="{StaticResource FluentButtonStyle}" DockPanel.Dock="Right" Click="OnAddNoteClick"/>
-                </DockPanel>
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <TextBlock Text="便签" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                        <Button Content="+" Width="22" Height="22" Padding="0" FontSize="13" Style="{StaticResource FluentAccentButtonStyle}" DockPanel.Dock="Right" Click="OnAddNoteClick"/>
+                    </DockPanel>
 
-                <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                    <TextBlock x:Name="CompactCountText" Text="2" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular"/>
-                    <TextBlock Text="项待办" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
-                </StackPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="CompactCountText" Text="2" FontFamily="{StaticResource AppDisplayFontFamily}" FontSize="44" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Typography.NumeralAlignment="Tabular" LineHeight="44"/>
+                        <TextBlock Text="项待办" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" Margin="4,0,0,7"/>
+                    </StackPanel>
 
-                <TextBlock x:Name="CompactPreviewText" Grid.Row="2" Text="" FontSize="10.5" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
-            </Grid>
+                    <TextBlock x:Name="CompactPreviewText" Grid.Row="2" Text="" FontSize="11.5" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+            </Viewbox>
 
             <!-- WIDE / LARGE (2x1 / 2x2 / Sidebar) -->
             <Grid x:Name="FullLayout" Visibility="Visible">
@@ -39,9 +41,9 @@
 
                 <DockPanel Grid.Row="0" LastChildFill="False">
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                        <TextBlock Text="快捷便签" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="快捷便签" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
                         <Border Style="{StaticResource FluentBadgeStyle}" Margin="6,0,0,0" Padding="6,1">
-                            <TextBlock x:Name="PendingBadgeText" Text="2" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock x:Name="PendingBadgeText" Text="2" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                         </Border>
                     </StackPanel>
 
@@ -50,7 +52,7 @@
                                 Content="清已完成"
                                 Padding="6,2"
                                 Margin="0,0,4,0"
-                                FontSize="10.5"
+                                FontSize="11"
                                 Style="{StaticResource FluentButtonStyle}"
                                 Click="OnClearDoneClick"/>
                         <Button Content="+"

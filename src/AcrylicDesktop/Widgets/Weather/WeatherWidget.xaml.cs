@@ -104,6 +104,7 @@ public partial class WeatherWidget : UserControl
         if (!snapshot.HasData)
         {
             CompactTemp.Text = "--°";
+            CompactHumidity.Text = "--%";
             CompactCond.Text = snapshot.ConditionText;
             WideTemp.Text = "--°";
             WideCondition.Text = snapshot.ConditionText;
@@ -127,6 +128,7 @@ public partial class WeatherWidget : UserControl
         string minStr = $"{Math.Round(snapshot.TempMin):0}°";
 
         CompactTemp.Text = tempStr;
+        CompactHumidity.Text = $"{snapshot.HumidityPercent}%";
         CompactCond.Text = $"{snapshot.ConditionText} · {minStr}~{maxStr}";
 
         WideTemp.Text = tempStr;
