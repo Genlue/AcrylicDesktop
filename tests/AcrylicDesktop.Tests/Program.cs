@@ -60,15 +60,32 @@ try
     s1.Update(cfg =>
     {
         cfg.Theme = ThemePreference.Dark;
+        cfg.AutoStart = true;
+        cfg.HideTrayIcon = true;
         cfg.Grid.Columns = 10;
         cfg.Weather.CityQuery = "Shanghai";
     });
 
     var s2 = new SettingsService(tempConfigPath);
     Assert(s2.Current.Theme == ThemePreference.Dark, "SettingsService persists Theme");
+    Assert(s2.Current.AutoStart && s2.Current.HideTrayIcon, "SettingsService persists AutoStart and HideTrayIcon");
     Assert(s2.Current.Grid.Columns == 10, "SettingsService persists Grid.Columns");
     Assert(s2.Current.Weather.CityQuery == "Shanghai", "SettingsService persists Weather.CityQuery");
     Assert(s2.Current.Sidebar.Widgets.Count >= 2, "SettingsService migrates/seeds Sidebar.Widgets instances");
+
+    // StartupService isolated test registry entry
+    string testRunName = "AcrylicDesktop_Test_" + Guid.NewGuid().ToString("N");
+    var startup = new StartupService(testRunName, @"C:\Program Files\AcrylicDesktop\AcrylicDesktop.exe");
+    try
+    {
+        Assert(!startup.IsEnabled(), "StartupService initially disabled for test key");
+        Assert(startup.SetEnabled(true) && startup.IsEnabled(), "StartupService enables HKCU Run entry");
+        Assert(startup.SetEnabled(false) && !startup.IsEnabled(), "StartupService removes HKCU Run entry");
+    }
+    finally
+    {
+        startup.SetEnabled(false);
+    }
 }
 finally
 {

@@ -59,31 +59,46 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Left nav -->
-                <StackPanel Grid.Column="0">
-                    <Button x:Name="NavAppearanceBtn"
-                            Content="外观与材质"
-                            HorizontalContentAlignment="Left"
-                            Margin="0,0,0,6"
-                            Style="{StaticResource FluentAccentButtonStyle}"
-                            Click="OnNavAppearanceClick"/>
-                    <Button x:Name="NavGridBtn"
-                            Content="多屏与网格"
-                            HorizontalContentAlignment="Left"
-                            Margin="0,0,0,6"
-                            Style="{StaticResource FluentButtonStyle}"
-                            Click="OnNavGridClick"/>
-                    <Button x:Name="NavSidebarBtn"
-                            Content="侧边栏与热键"
-                            HorizontalContentAlignment="Left"
-                            Margin="0,0,0,6"
-                            Style="{StaticResource FluentButtonStyle}"
-                            Click="OnNavSidebarClick"/>
-                    <Button x:Name="NavWeatherBtn"
-                            Content="天气与默认城市"
-                            HorizontalContentAlignment="Left"
-                            Style="{StaticResource FluentButtonStyle}"
-                            Click="OnNavWeatherClick"/>
-                </StackPanel>
+                <DockPanel Grid.Column="0" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top">
+                        <Button x:Name="NavAppearanceBtn"
+                                Content="外观与材质"
+                                HorizontalContentAlignment="Left"
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FluentAccentButtonStyle}"
+                                Click="OnNavAppearanceClick"/>
+                        <Button x:Name="NavGridBtn"
+                                Content="多屏与网格"
+                                HorizontalContentAlignment="Left"
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FluentButtonStyle}"
+                                Click="OnNavGridClick"/>
+                        <Button x:Name="NavSidebarBtn"
+                                Content="侧边栏与热键"
+                                HorizontalContentAlignment="Left"
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FluentButtonStyle}"
+                                Click="OnNavSidebarClick"/>
+                        <Button x:Name="NavWeatherBtn"
+                                Content="天气与默认城市"
+                                HorizontalContentAlignment="Left"
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FluentButtonStyle}"
+                                Click="OnNavWeatherClick"/>
+                        <Button x:Name="NavSystemBtn"
+                                Content="系统与常规"
+                                HorizontalContentAlignment="Left"
+                                Style="{StaticResource FluentButtonStyle}"
+                                Click="OnNavSystemClick"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="NavVersionText"
+                               DockPanel.Dock="Bottom"
+                               Text="版本 0.1.0"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               Margin="4,0,0,2"/>
+                </DockPanel>
 
                 <!-- Right content scroll area -->
                 <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
@@ -302,6 +317,42 @@
                                            FontSize="12"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- TAB 5: System & Startup -->
+                        <StackPanel x:Name="SystemPanel" Visibility="Collapsed">
+                            <TextBlock Text="启动与托盘行为" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,8"/>
+
+                            <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,12">
+                                <DockPanel LastChildFill="False">
+                                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" MaxWidth="295">
+                                        <TextBlock Text="开机自动启动" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="随 Windows 登录自动在桌面底层运行 AcrylicDesktop" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button x:Name="AutoStartToggleBtn" Content="已关闭" MinWidth="78" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource FluentButtonStyle}" Click="OnToggleAutoStartClick"/>
+                                </DockPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,14">
+                                <DockPanel LastChildFill="False">
+                                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" MaxWidth="295">
+                                        <TextBlock Text="隐藏系统托盘图标" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock x:Name="HideTrayHintText" Text="隐藏后仍可右键桌面组件，或按 Alt+W 打开侧边栏进入设置" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button x:Name="HideTrayToggleBtn" Content="显示中" MinWidth="78" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource FluentButtonStyle}" Click="OnToggleHideTrayClick"/>
+                                </DockPanel>
+                            </Border>
+
+                            <TextBlock Text="软件信息" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,8"/>
+                            <Border Background="{DynamicResource BadgeBackgroundBrush}" CornerRadius="8" Padding="14,12">
+                                <DockPanel LastChildFill="False">
+                                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="AcrylicDesktop" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock x:Name="AppVersionDetailText" Text="版本号：0.1.0 · Windows 11 桌面与侧边栏小组件" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button Content="退出软件" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource FluentButtonStyle}" Click="OnExitAppClick"/>
+                                </DockPanel>
                             </Border>
                         </StackPanel>
                     </StackPanel>

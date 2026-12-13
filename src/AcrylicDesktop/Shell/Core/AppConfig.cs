@@ -39,6 +39,10 @@ public sealed class AppConfig
 
     public bool IsLocked { get; set; } = true;
 
+    public bool AutoStart { get; set; } = false;
+
+    public bool HideTrayIcon { get; set; } = false;
+
     public GridConfig Grid { get; set; } = new();
 
     public WeatherConfig Weather { get; set; } = new();

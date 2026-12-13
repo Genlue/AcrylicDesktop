@@ -33,6 +33,7 @@ public partial class App : Application
 {
     private Mutex? _singleInstanceMutex;
     private SettingsService? _settingsService;
+    private StartupService? _startupService;
     private ThemeService? _themeService;
     private MonitorService? _monitorService;
     private DesktopStatusDataSource? _statusDataSource;
@@ -71,6 +72,15 @@ public partial class App : Application
         };
 
         _settingsService = new SettingsService();
+        _startupService = new StartupService();
+        if (_settingsService.IsFirstRun && _startupService.IsEnabled())
+        {
+            _settingsService.Update(cfg => cfg.AutoStart = true);
+        }
+        else
+        {
+            _startupService.SyncWithConfig(_settingsService.Current.AutoStart);
+        }
         _themeService = new ThemeService(_settingsService);
         _monitorService = new MonitorService(Dispatcher);
 
@@ -155,7 +165,9 @@ public partial class App : Application
         }
         _hotkeyService.HotkeyPressed += (_, _) => _sidebarWindow.Toggle();
 
-        _trayIconService = new TrayIconService(isLockedProvider: () => _desktopWindowManager.IsLocked);
+        _trayIconService = new TrayIconService(
+            isLockedProvider: () => _desktopWindowManager.IsLocked,
+            initiallyVisible: !_settingsService.Current.HideTrayIcon);
         _trayIconService.OpenSidebarRequested += (_, _) => _sidebarWindow.Toggle();
         _trayIconService.LockModeToggleRequested += (_, nextLocked) => _desktopWindowManager.SetLocked(nextLocked);
         _trayIconService.OpenWidgetLibraryRequested += (_, _) => OpenWidgetLibrary(LibraryTargetKind.Desktop, null);
@@ -206,12 +218,14 @@ public partial class App : Application
     private void OpenSoftwareSettings()
     {
         if (_settingsService == null ||
+            _startupService == null ||
             _themeService == null ||
             _desktopWindowManager == null ||
             _monitorService == null ||
             _weatherDataSource == null ||
             _hotkeyService == null ||
             _sidebarWindow == null ||
+            _trayIconService == null ||
             _widgetRegistry == null)
         {
             return;
@@ -225,12 +239,14 @@ public partial class App : Application
 
         _settingsWindow = new SoftwareSettingsWindow(
             _settingsService,
+            _startupService,
             _themeService,
             _desktopWindowManager,
             _monitorService,
             _weatherDataSource,
             _hotkeyService,
             _sidebarWindow,
+            _trayIconService,
             _widgetRegistry);
         _settingsWindow.OpenLibraryRequested += (_, req) => OpenWidgetLibrary(req.Target, req.MonitorId);
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;

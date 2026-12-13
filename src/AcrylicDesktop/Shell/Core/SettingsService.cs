@@ -21,6 +21,8 @@ public sealed class SettingsService
 
     public string ConfigPath => _configPath;
 
+    public bool IsFirstRun { get; private set; }
+
     public event EventHandler? ConfigChanged;
 
     public SettingsService(string? configPath = null)
@@ -72,6 +74,7 @@ public sealed class SettingsService
         }
 
         var defaults = new AppConfig();
+        IsFirstRun = true;
         MigrateSidebarWidgets(defaults);
         SaveInternal(defaults);
         return defaults;

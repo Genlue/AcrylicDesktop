@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -11,6 +12,7 @@ using AcrylicDesktop.Shell.Hotkey;
 using AcrylicDesktop.Shell.Library;
 using AcrylicDesktop.Shell.Native;
 using AcrylicDesktop.Shell.Sidebar;
+using AcrylicDesktop.Shell.Tray;
 using AcrylicDesktop.Widgets.Abstractions;
 
 namespace AcrylicDesktop.Shell.Settings;
@@ -18,37 +20,44 @@ namespace AcrylicDesktop.Shell.Settings;
 public partial class SoftwareSettingsWindow : Window
 {
     private readonly SettingsService _settingsService;
+    private readonly StartupService _startupService;
     private readonly ThemeService _themeService;
     private readonly DesktopWindowManager _desktopManager;
     private readonly MonitorService _monitorService;
     private readonly WeatherDataSource _weatherDataSource;
     private readonly GlobalHotkeyService _hotkeyService;
     private readonly SidebarWindow _sidebarWindow;
+    private readonly TrayIconService _trayIconService;
     private readonly WidgetRegistry _widgetRegistry;
 
     private string _selectedMonitorId = string.Empty;
     private string _pendingHotkeyText = string.Empty;
+    private int _activeTabIndex;
     private bool _suppressEvents;
 
     public event EventHandler<(LibraryTargetKind Target, string? MonitorId)>? OpenLibraryRequested;
 
     public SoftwareSettingsWindow(
         SettingsService settingsService,
+        StartupService startupService,
         ThemeService themeService,
         DesktopWindowManager desktopManager,
         MonitorService monitorService,
         WeatherDataSource weatherDataSource,
         GlobalHotkeyService hotkeyService,
         SidebarWindow sidebarWindow,
+        TrayIconService trayIconService,
         WidgetRegistry widgetRegistry)
     {
         _settingsService = settingsService;
+        _startupService = startupService;
         _themeService = themeService;
         _desktopManager = desktopManager;
         _monitorService = monitorService;
         _weatherDataSource = weatherDataSource;
         _hotkeyService = hotkeyService;
         _sidebarWindow = sidebarWindow;
+        _trayIconService = trayIconService;
         _widgetRegistry = widgetRegistry;
 
         InitializeComponent();
@@ -89,7 +98,9 @@ public partial class SoftwareSettingsWindow : Window
     private void OnThemeChanged(object? sender, bool isDark)
     {
         ApplyAcrylic();
+        SwitchTab(_activeTabIndex);
         UpdateThemeAndAccentButtons();
+        UpdateSystemButtons();
         RebuildMonitorSelector();
         InvalidateVisual();
     }
@@ -156,6 +167,11 @@ public partial class SoftwareSettingsWindow : Window
             ? defaultSnap.CityName
             : cfg.Weather.ResolvedCityName;
         CityStatusText.Text = $"当前默认城市：{currentCity}";
+
+        string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.1.0";
+        NavVersionText.Text = $"版本 {version}";
+        AppVersionDetailText.Text = $"版本号：{version} · Windows 11 桌面与侧边栏小组件";
+        UpdateSystemButtons();
 
         _suppressEvents = false;
     }
@@ -352,6 +368,7 @@ public partial class SoftwareSettingsWindow : Window
 
     private void SwitchTab(int index)
     {
+        _activeTabIndex = index;
         var accentStyle = Application.Current?.TryFindResource("FluentAccentButtonStyle") as Style;
         var normalStyle = Application.Current?.TryFindResource("FluentButtonStyle") as Style;
 
@@ -359,17 +376,58 @@ public partial class SoftwareSettingsWindow : Window
         GridPanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
         SidebarPanel.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
         WeatherPanel.Visibility = index == 3 ? Visibility.Visible : Visibility.Collapsed;
+        SystemPanel.Visibility = index == 4 ? Visibility.Visible : Visibility.Collapsed;
 
         NavAppearanceBtn.Style = index == 0 ? accentStyle : normalStyle;
         NavGridBtn.Style = index == 1 ? accentStyle : normalStyle;
         NavSidebarBtn.Style = index == 2 ? accentStyle : normalStyle;
         NavWeatherBtn.Style = index == 3 ? accentStyle : normalStyle;
+        NavSystemBtn.Style = index == 4 ? accentStyle : normalStyle;
     }
 
     private void OnNavAppearanceClick(object sender, RoutedEventArgs e) => SwitchTab(0);
     private void OnNavGridClick(object sender, RoutedEventArgs e) => SwitchTab(1);
     private void OnNavSidebarClick(object sender, RoutedEventArgs e) => SwitchTab(2);
     private void OnNavWeatherClick(object sender, RoutedEventArgs e) => SwitchTab(3);
+    private void OnNavSystemClick(object sender, RoutedEventArgs e) => SwitchTab(4);
+
+    private void UpdateSystemButtons()
+    {
+        var accentStyle = Application.Current?.TryFindResource("FluentAccentButtonStyle") as Style;
+        var normalStyle = Application.Current?.TryFindResource("FluentButtonStyle") as Style;
+
+        bool autoStart = _settingsService.Current.AutoStart;
+        AutoStartToggleBtn.Content = autoStart ? "已开启" : "已关闭";
+        AutoStartToggleBtn.Style = autoStart ? accentStyle : normalStyle;
+
+        bool hideTray = _settingsService.Current.HideTrayIcon;
+        HideTrayToggleBtn.Content = hideTray ? "已隐藏" : "显示中";
+        HideTrayToggleBtn.Style = hideTray ? accentStyle : normalStyle;
+        HideTrayHintText.Text = $"隐藏后仍可右键桌面组件，或按 {_settingsService.Current.Sidebar.Hotkey} 打开侧边栏进入设置";
+    }
+
+    private void OnToggleAutoStartClick(object sender, RoutedEventArgs e)
+    {
+        bool next = !_settingsService.Current.AutoStart;
+        if (_startupService.SetEnabled(next))
+        {
+            _settingsService.Update(cfg => cfg.AutoStart = next);
+            UpdateSystemButtons();
+        }
+    }
+
+    private void OnToggleHideTrayClick(object sender, RoutedEventArgs e)
+    {
+        bool nextHide = !_settingsService.Current.HideTrayIcon;
+        _settingsService.Update(cfg => cfg.HideTrayIcon = nextHide);
+        _trayIconService.SetVisible(!nextHide);
+        UpdateSystemButtons();
+    }
+
+    private void OnExitAppClick(object sender, RoutedEventArgs e)
+    {
+        Application.Current?.Shutdown(0);
+    }
 
     private void OnThemeSystemClick(object sender, RoutedEventArgs e) => _themeService.SetPreference(ThemePreference.System);
     private void OnThemeLightClick(object sender, RoutedEventArgs e) => _themeService.SetPreference(ThemePreference.Light);
@@ -514,6 +572,7 @@ public partial class SoftwareSettingsWindow : Window
             HotkeyTextBox.Text = _hotkeyService.CurrentHotkey;
             HotkeyStatusText.Text = $"快捷键已生效：{_hotkeyService.CurrentHotkey}";
             _sidebarWindow.RefreshConfiguredWidgets();
+            UpdateSystemButtons();
         }
         else
         {

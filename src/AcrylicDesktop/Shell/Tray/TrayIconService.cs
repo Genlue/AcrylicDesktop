@@ -23,7 +23,10 @@ public sealed class TrayIconService : IDisposable
     private readonly uint _taskbarCreatedMsg;
     private IntPtr _hIcon;
     private ContextMenu? _contextMenu;
+    private bool _isVisible;
     private bool _disposed;
+
+    public bool IsVisible => _isVisible;
 
     public event EventHandler<bool>? LockModeToggleRequested;
     public event EventHandler? OpenSidebarRequested;
@@ -31,7 +34,7 @@ public sealed class TrayIconService : IDisposable
     public event EventHandler? OpenSoftwareSettingsRequested;
     public event EventHandler? ExitRequested;
 
-    public TrayIconService(Func<bool> isLockedProvider)
+    public TrayIconService(Func<bool> isLockedProvider, bool initiallyVisible = true)
     {
         _isLockedProvider = isLockedProvider;
         _taskbarCreatedMsg = Win32Interop.RegisterWindowMessageW("TaskbarCreated");
@@ -49,14 +52,40 @@ public sealed class TrayIconService : IDisposable
         _messageWindow.AddHook(WndProc);
 
         _hIcon = CreateFluentTrayIcon();
-        AddTrayIcon();
         BuildContextMenu();
+
+        if (initiallyVisible)
+        {
+            SetVisible(true);
+        }
+    }
+
+    public void SetVisible(bool visible)
+    {
+        if (_disposed || _isVisible == visible) return;
+
+        if (visible)
+        {
+            AddTrayIcon();
+            _isVisible = true;
+        }
+        else
+        {
+            RemoveTrayIcon();
+            _isVisible = false;
+        }
     }
 
     private void AddTrayIcon()
     {
         var data = CreateNotifyIconData(Win32Interop.NIF_MESSAGE | Win32Interop.NIF_ICON | Win32Interop.NIF_TIP);
         Win32Interop.Shell_NotifyIconW(Win32Interop.NIM_ADD, ref data);
+    }
+
+    private void RemoveTrayIcon()
+    {
+        var data = CreateNotifyIconData(0);
+        Win32Interop.Shell_NotifyIconW(Win32Interop.NIM_DELETE, ref data);
     }
 
     private Win32Interop.NOTIFYICONDATAW CreateNotifyIconData(uint flags)
@@ -155,7 +184,10 @@ public sealed class TrayIconService : IDisposable
     {
         if (_taskbarCreatedMsg != 0 && (uint)msg == _taskbarCreatedMsg)
         {
-            AddTrayIcon();
+            if (_isVisible)
+            {
+                AddTrayIcon();
+            }
             handled = true;
             return IntPtr.Zero;
         }
@@ -216,8 +248,7 @@ public sealed class TrayIconService : IDisposable
         if (_disposed) return;
         _disposed = true;
 
-        var data = CreateNotifyIconData(0);
-        Win32Interop.Shell_NotifyIconW(Win32Interop.NIM_DELETE, ref data);
+        RemoveTrayIcon();
 
         if (_hIcon != IntPtr.Zero)
         {
