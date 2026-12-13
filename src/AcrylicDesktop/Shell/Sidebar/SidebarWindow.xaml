@@ -1,0 +1,88 @@
+<Window x:Class="AcrylicDesktop.Shell.Sidebar.SidebarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        AllowsTransparency="False"
+        Background="Transparent"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="{StaticResource AppFontFamily}"
+        PreviewKeyDown="OnWindowPreviewKeyDown"
+        Deactivated="OnWindowDeactivated">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="-1"
+                        CaptionHeight="0"
+                        ResizeBorderThickness="0"
+                        CornerRadius="8"/>
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource CardTintBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="16">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <DockPanel Grid.Row="0" LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="快捷组件栏"
+                               FontFamily="{StaticResource AppDisplayFontFamily}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                    <TextBlock x:Name="SubtitleText"
+                               Text="按 Alt+W 或 Esc 收起"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               Margin="0,2,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button x:Name="OpenLibraryBtn"
+                            Content="+ 组件库"
+                            Padding="10,5"
+                            Margin="0,0,6,0"
+                            FontSize="12"
+                            Style="{StaticResource FluentAccentButtonStyle}"
+                            ToolTip="从组件库添加小组件到侧边栏"
+                            Click="OnOpenLibraryClick"/>
+                    <Button x:Name="EditToggleBtn"
+                            Content="编辑"
+                            Padding="10,5"
+                            Margin="0,0,6,0"
+                            FontSize="12"
+                            Style="{StaticResource FluentButtonStyle}"
+                            ToolTip="调整侧边栏组件顺序、城市或移除"
+                            Click="OnToggleEditClick"/>
+                    <Button Content="设置"
+                            Padding="10,5"
+                            Margin="0,0,6,0"
+                            FontSize="12"
+                            Style="{StaticResource FluentButtonStyle}"
+                            Click="OnOpenSettingsClick"/>
+                    <Button Content="✕"
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Style="{StaticResource FluentButtonStyle}"
+                            Click="OnCloseClick"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Scrollable widgets stack -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="WidgetsStack"/>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

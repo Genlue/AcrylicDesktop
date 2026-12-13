@@ -1,0 +1,140 @@
+<UserControl x:Class="AcrylicDesktop.Widgets.Calendar.CalendarWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AcrylicDesktop.Controls"
+             FontFamily="{StaticResource AppFontFamily}"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
+             SizeChanged="OnWidgetSizeChanged">
+    <controls:AcrylicCard x:Name="CardContainer" Padding="16,12">
+        <Grid>
+            <!-- COMPACT (1x1) -->
+            <StackPanel x:Name="CompactLayout"
+                        Visibility="Collapsed"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center">
+                <Border Background="{DynamicResource AccentBrush}"
+                        CornerRadius="4"
+                        Padding="10,2"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,4">
+                    <TextBlock x:Name="CompactHeader"
+                               Text="12月 · 周日"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentForegroundBrush}"/>
+                </Border>
+                <TextBlock x:Name="CompactDay"
+                           Text="13"
+                           FontFamily="{StaticResource AppDisplayFontFamily}"
+                           FontSize="42"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           Typography.NumeralAlignment="Tabular"
+                           HorizontalAlignment="Center"
+                           LineHeight="44"/>
+            </StackPanel>
+
+            <!-- WIDE (2x1 / 3x1 / Sidebar) -->
+            <Grid x:Name="WideLayout" Visibility="Visible">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Background="{DynamicResource BadgeBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="14,6"
+                        MinWidth="76"
+                        VerticalAlignment="Center">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock x:Name="WideMonthShort"
+                                   Text="12月"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="WideDay"
+                                   Text="13"
+                                   FontFamily="{StaticResource AppDisplayFontFamily}"
+                                   FontSize="34"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Typography.NumeralAlignment="Tabular"
+                                   HorizontalAlignment="Center"
+                                   LineHeight="36"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock x:Name="WideWeekday"
+                               Text="星期日"
+                               FontFamily="{StaticResource AppDisplayFontFamily}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                    <TextBlock x:Name="WideYearMonth"
+                               Text="2026年12月"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               Margin="0,2,0,6"/>
+                    <Border Style="{StaticResource FluentBadgeStyle}" HorizontalAlignment="Left" Padding="8,2">
+                        <TextBlock x:Name="WideYearStats"
+                                   Text="第 50 周 · 第 347 天"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- LARGE (2x2 / 3x2) -->
+            <Grid x:Name="LargeLayout" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="4"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <TextBlock x:Name="LargeMonthTitle"
+                               Text="2026年12月"
+                               FontFamily="{StaticResource AppDisplayFontFamily}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               VerticalAlignment="Center"
+                               DockPanel.Dock="Left"/>
+                    <Border Background="{DynamicResource AccentBrush}"
+                            CornerRadius="4"
+                            Padding="8,2"
+                            DockPanel.Dock="Right">
+                        <TextBlock x:Name="LargeTodayBadge"
+                                   Text="今天 13日 · 周日"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentForegroundBrush}"/>
+                    </Border>
+                </DockPanel>
+
+                <!-- Weekday header row -->
+                <UniformGrid Grid.Row="2" Columns="7">
+                    <TextBlock Text="一" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="二" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="三" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="四" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="五" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="六" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="日" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"/>
+                </UniformGrid>
+
+                <!-- 6x7 day cells -->
+                <UniformGrid x:Name="MonthGridPanel" Grid.Row="4" Columns="7" Rows="6"/>
+            </Grid>
+        </Grid>
+    </controls:AcrylicCard>
+</UserControl>

@@ -1,0 +1,34 @@
+## Ignore Visual Studio / .NET build artifacts
+bin/
+obj/
+dist/
+out/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Test results & local temp
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.log
+*.tmp
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
