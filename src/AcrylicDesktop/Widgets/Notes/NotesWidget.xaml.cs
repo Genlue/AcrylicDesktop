@@ -63,6 +63,7 @@ public partial class NotesWidget : UserControl
 
         NotesListPanel.Children.Clear();
         var primaryBrush = Application.Current?.TryFindResource("PrimaryTextBrush") as Brush ?? Brushes.White;
+        var secondaryBrush = Application.Current?.TryFindResource("SecondaryTextBrush") as Brush ?? Brushes.White;
         var mutedBrush = Application.Current?.TryFindResource("MutedTextBrush") as Brush ?? Brushes.Gray;
         var accentBrush = Application.Current?.TryFindResource("AccentBrush") as Brush ?? Brushes.DeepSkyBlue;
         var btnStyle = Application.Current?.TryFindResource("FluentButtonStyle") as Style;
@@ -73,7 +74,7 @@ public partial class NotesWidget : UserControl
             {
                 Text = "暂无便签，点击右上角 + 添加。",
                 FontSize = 11.5,
-                Foreground = mutedBrush,
+                Foreground = secondaryBrush,
                 Margin = new Thickness(0, 8, 0, 0)
             });
             return;
@@ -92,7 +93,7 @@ public partial class NotesWidget : UserControl
                 Padding = new Thickness(0),
                 FontSize = 9.5,
                 Margin = new Thickness(6, 0, 0, 0),
-                Opacity = 0.65,
+                Opacity = 0.85,
                 Style = btnStyle,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -108,7 +109,7 @@ public partial class NotesWidget : UserControl
                 Padding = new Thickness(0),
                 Margin = new Thickness(0, 0, 6, 0),
                 FontSize = 11,
-                Foreground = item.IsDone ? accentBrush : mutedBrush,
+                Foreground = item.IsDone ? accentBrush : secondaryBrush,
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
                 Cursor = System.Windows.Input.Cursors.Hand,

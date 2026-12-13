@@ -98,7 +98,7 @@ public partial class CalendarWidget : UserControl
                 FontSize = 11.5,
                 FontWeight = cell.IsToday ? FontWeights.Bold : FontWeights.Normal,
                 Foreground = fg,
-                Opacity = cell.IsCurrentMonth || cell.IsToday ? 1.0 : 0.45,
+                Opacity = cell.IsCurrentMonth || cell.IsToday ? 1.0 : 0.62,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };

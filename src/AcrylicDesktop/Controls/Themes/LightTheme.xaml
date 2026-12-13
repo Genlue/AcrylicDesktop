@@ -3,9 +3,9 @@
 
     <Color x:Key="CardTintColor">#2EFFFFFF</Color>
     <Color x:Key="CardBorderColor">#2A000000</Color>
-    <Color x:Key="PrimaryTextColor">#EB141417</Color>
-    <Color x:Key="SecondaryTextColor">#B838383E</Color>
-    <Color x:Key="MutedTextColor">#8F52525B</Color>
+    <Color x:Key="PrimaryTextColor">#FA0D0D10</Color>
+    <Color x:Key="SecondaryTextColor">#F018181D</Color>
+    <Color x:Key="MutedTextColor">#DB222228</Color>
     <Color x:Key="AccentColor">#FF005FB8</Color>
     <Color x:Key="AccentHoverColor">#FF1975C8</Color>
     <Color x:Key="AccentPressedColor">#FF004C94</Color>

@@ -102,15 +102,19 @@ staThread.Join();
 if (staEx != null) throw staEx;
 
 var darkText = ((SolidColorBrush)testResources["PrimaryTextBrush"]).Color;
+var darkMuted = ((SolidColorBrush)testResources["MutedTextBrush"]).Color;
 Assert(darkText.R > 200 && darkText.G > 200 && darkText.B > 200, "Dark theme uses light text");
+Assert(darkMuted.A >= 210 && darkMuted.R >= 210, "Dark theme secondary/muted text stays crisp white");
 
 ThemeService.ApplyThemeDictionary(testResources, isDark: false);
 ThemeService.ApplyDynamicOverrides(testResources, isDark: false, AccentPreference.Blue, opacityPercent: 30);
 var lightText = ((SolidColorBrush)testResources["PrimaryTextBrush"]).Color;
+var lightMuted = ((SolidColorBrush)testResources["MutedTextBrush"]).Color;
 var lightCardLowOpacity = ((SolidColorBrush)testResources["CardTintBrush"]).Color;
 var accentHover = ((SolidColorBrush)testResources["AccentHoverBrush"]).Color;
 var accentFg = ((SolidColorBrush)testResources["AccentForegroundBrush"]).Color;
 Assert(lightText.R < 50 && lightText.G < 50 && lightText.B < 50, "Light theme uses dark text (inverted cleanly)");
+Assert(lightMuted.A >= 210 && lightMuted.R <= 50, "Light theme secondary/muted text stays crisp dark ink");
 Assert(lightCardLowOpacity.R == 255 && lightCardLowOpacity.A < 60, "Low opacity setting reduces Light CardTint alpha");
 Assert(accentHover.R < 100 && accentFg == Colors.White, "Light blue accent hover remains saturated blue with white text");
 Assert(testResources.MergedDictionaries.Count == 1, "No duplicate theme dictionaries remain after switching");

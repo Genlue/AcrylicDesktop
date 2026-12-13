@@ -189,13 +189,13 @@ public sealed class ThemeService : IDisposable
     private static Color AdjustAccentForTheme(Color baseColor, bool isDark)
     {
         double lum = (0.2126 * baseColor.R + 0.7152 * baseColor.G + 0.0722 * baseColor.B) / 255.0;
-        if (isDark && lum < 0.38)
+        if (isDark && lum < 0.52)
         {
-            return LerpColor(baseColor, Colors.White, 0.35);
+            return LerpColor(baseColor, Colors.White, 0.42);
         }
-        if (!isDark && lum > 0.65)
+        if (!isDark && lum > 0.45)
         {
-            return LerpColor(baseColor, Colors.Black, 0.28);
+            return LerpColor(baseColor, Colors.Black, 0.38);
         }
         return baseColor;
     }
