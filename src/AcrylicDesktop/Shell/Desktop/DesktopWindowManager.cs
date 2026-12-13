@@ -3,6 +3,7 @@ using AcrylicDesktop.DataSources.Status;
 using AcrylicDesktop.DataSources.Weather;
 using AcrylicDesktop.Shell.Core;
 using AcrylicDesktop.Shell.Grid;
+using AcrylicDesktop.Shell.Native;
 using AcrylicDesktop.Widgets.Abstractions;
 using AcrylicDesktop.Widgets.Clock;
 using AcrylicDesktop.Widgets.Weather;
@@ -10,8 +11,8 @@ using AcrylicDesktop.Widgets.Weather;
 namespace AcrylicDesktop.Shell.Desktop;
 
 /// <summary>
-/// Coordinates per-monitor desktop widget host windows, per-monitor square-cell grids,
-/// edit-mode drag/resize snapping with collision avoidance, and display hotplug updates.
+/// Coordinates one flat DesktopCanvasWindow + Composition backdrop layer per monitor,
+/// ensuring all widgets on a monitor sit on the exact same Z-order level with zero drop-shadow overlap.
 /// </summary>
 public sealed class DesktopWindowManager : IDisposable
 {
@@ -23,10 +24,8 @@ public sealed class DesktopWindowManager : IDisposable
     private readonly WidgetRegistry _widgetRegistry;
     private readonly WidgetDataProvider _dataProvider;
 
-    private readonly Dictionary<string, WidgetHostWindow> _widgetWindows = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, string> _widgetMonitorMap = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, GridOverlayWindow> _gridOverlays = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, (int SpanC, int SpanR)> _activeResizeSnap = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DesktopCanvasWindow> _monitorHosts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (string MonitorId, IWidgetDefinition Definition, FrameworkElement View)> _widgetViews = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposed;
 
     public event EventHandler? ExitRequested;
@@ -37,7 +36,7 @@ public sealed class DesktopWindowManager : IDisposable
     public event EventHandler? LayoutsChanged;
 
     public bool IsLocked => _settingsService.Current.IsLocked;
-    internal IReadOnlyCollection<WidgetHostWindow> ActiveWindows => _widgetWindows.Values;
+    internal IReadOnlyCollection<DesktopCanvasWindow> ActiveWindows => _monitorHosts.Values;
 
     public DesktopWindowManager(
         MonitorService monitorService,
@@ -85,13 +84,7 @@ public sealed class DesktopWindowManager : IDisposable
 
         _settingsService.Update(cfg => cfg.IsLocked = isLocked);
         PublishAllMonitorStatuses();
-
-        foreach (var win in _widgetWindows.Values)
-        {
-            win.SetLockState(isLocked);
-        }
-
-        SyncGridOverlays();
+        SyncAll();
         LockStateChanged?.Invoke(this, isLocked);
     }
 
@@ -212,11 +205,10 @@ public sealed class DesktopWindowManager : IDisposable
         });
 
         SyncAll();
-        foreach (var window in _widgetWindows.Values)
+        foreach (var host in _monitorHosts.Values)
         {
-            window.EnsureDesktopLayer();
+            host.EnsureDesktopLayer();
         }
-        EnsureOverlayZOrder();
         LayoutsChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -265,24 +257,25 @@ public sealed class DesktopWindowManager : IDisposable
     private void OnThemeChanged(object? sender, bool isDark)
     {
         PublishAllMonitorStatuses();
-        foreach (var window in _widgetWindows.Values)
+        foreach (var host in _monitorHosts.Values)
         {
-            window.RefreshTheme();
+            host.RefreshTheme();
         }
-        foreach (var overlay in _gridOverlays.Values)
-        {
-            if (overlay.Tag is string monId &&
-                _monitorService.Monitors.FirstOrDefault(m => string.Equals(m.StableId, monId, StringComparison.OrdinalIgnoreCase)) is { } mon)
-            {
-                overlay.UpdateLayout(mon, GetMonitorGridConfig(mon.StableId));
-            }
-        }
-        EnsureOverlayZOrder();
     }
 
     private void SyncAll()
     {
         var activeMonitors = _monitorService.Monitors;
+        var activeMonitorIds = new HashSet<string>(activeMonitors.Select(m => m.StableId), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var staleMonId in _monitorHosts.Keys.Where(id => !activeMonitorIds.Contains(id)).ToList())
+        {
+            if (_monitorHosts.Remove(staleMonId, out var staleHost))
+            {
+                staleHost.Close();
+            }
+        }
+
         foreach (var monitor in activeMonitors)
         {
             EnsureMonitorConfigEntry(monitor);
@@ -300,6 +293,7 @@ public sealed class DesktopWindowManager : IDisposable
             }
 
             var grid = layout.Grid ?? _settingsService.Current.Grid;
+            var hostedList = new List<HostedMonitorWidget>(layout.Widgets.Count);
 
             foreach (var placement in layout.Widgets)
             {
@@ -307,135 +301,55 @@ public sealed class DesktopWindowManager : IDisposable
                 if (def == null) continue;
 
                 desiredWidgetIds.Add(placement.Id);
-                var bounds = GridLayoutEngine.GetCellBoundsPhysical(
-                    monitor,
-                    grid,
-                    placement.Column,
-                    placement.Row,
-                    placement.ColumnSpan,
-                    placement.RowSpan);
-
-                if (_widgetWindows.TryGetValue(placement.Id, out var existing))
-                {
-                    if (_widgetMonitorMap.TryGetValue(placement.Id, out var prevMonId) &&
-                        !string.Equals(prevMonId, monitor.StableId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        existing.Close();
-                        _widgetWindows.Remove(placement.Id);
-                        _widgetMonitorMap.Remove(placement.Id);
-                        existing = null;
-                    }
-                }
-
-                if (existing != null)
-                {
-                    existing.SetLockState(_settingsService.Current.IsLocked);
-                    existing.UpdateBounds(monitor, bounds);
-                }
-                else
+                if (!_widgetViews.TryGetValue(placement.Id, out var cached) ||
+                    !string.Equals(cached.MonitorId, monitor.StableId, StringComparison.OrdinalIgnoreCase))
                 {
                     var view = def.CreateView(new WidgetContext(monitor.StableId, placement.Id, placement.CustomCity, _dataProvider));
-                    bool supportsCustomCity = string.Equals(placement.WidgetType, WeatherWidgetDefinition.TypeKey, StringComparison.OrdinalIgnoreCase);
-
-                    var window = new WidgetHostWindow(
-                        placement.Id,
-                        monitor,
-                        view,
-                        _themeService,
-                        _monitorService,
-                        _settingsService.Current.IsLocked,
-                        supportsCustomCity);
-
-                    window.DragPreviewRequested += OnWidgetDragPreview;
-                    window.ResizePreviewRequested += OnWidgetResizePreview;
-                    window.RemoveWidgetRequested += (_, id) => RemoveWidget(id);
-                    window.ConfigureWidgetCityRequested += (_, id) => ConfigureWidgetCity(id, view);
-                    window.LockModeToggleRequested += (_, nextLocked) => SetLocked(nextLocked);
-                    window.OpenSidebarRequested += (_, _) => OpenSidebarRequested?.Invoke(this, EventArgs.Empty);
-                    window.OpenWidgetLibraryRequested += (_, monId) => OpenWidgetLibraryRequested?.Invoke(this, monId);
-                    window.OpenSoftwareSettingsRequested += (_, _) => OpenSoftwareSettingsRequested?.Invoke(this, EventArgs.Empty);
-                    window.ExitRequested += (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty);
-
-                    _widgetWindows[placement.Id] = window;
-                    _widgetMonitorMap[placement.Id] = monitor.StableId;
-
-                    window.UpdateBounds(monitor, bounds);
-                    window.Show();
-                    window.UpdateBounds(monitor, bounds);
+                    cached = (monitor.StableId, def, view);
+                    _widgetViews[placement.Id] = cached;
                 }
+
+                hostedList.Add(new HostedMonitorWidget(placement, cached.Definition, cached.View));
             }
-        }
 
-        var toRemove = _widgetWindows.Keys.Where(id => !desiredWidgetIds.Contains(id)).ToList();
-        foreach (string id in toRemove)
-        {
-            if (_widgetWindows.Remove(id, out var win))
+            if (!_monitorHosts.TryGetValue(monitor.StableId, out var host))
             {
-                win.Close();
-            }
-            _widgetMonitorMap.Remove(id);
-        }
-
-        SyncGridOverlays();
-    }
-
-    private void SyncGridOverlays()
-    {
-        if (_settingsService.Current.IsLocked)
-        {
-            foreach (var overlay in _gridOverlays.Values.ToList())
-            {
-                overlay.Close();
-            }
-            _gridOverlays.Clear();
-            return;
-        }
-
-        var activeMonitors = _monitorService.Monitors;
-        var activeIds = new HashSet<string>(activeMonitors.Select(m => m.StableId), StringComparer.OrdinalIgnoreCase);
-
-        foreach (string staleId in _gridOverlays.Keys.Where(k => !activeIds.Contains(k)).ToList())
-        {
-            if (_gridOverlays.Remove(staleId, out var oldOverlay))
-            {
-                oldOverlay.Close();
-            }
-        }
-
-        foreach (var monitor in activeMonitors)
-        {
-            var grid = GetMonitorGridConfig(monitor.StableId);
-            if (_gridOverlays.TryGetValue(monitor.StableId, out var existing))
-            {
-                existing.UpdateLayout(monitor, grid);
+                host = CreateMonitorHost(monitor, grid);
+                _monitorHosts[monitor.StableId] = host;
+                host.SyncMonitorLayout(monitor, grid, _settingsService.Current.IsLocked, hostedList);
+                host.Show();
             }
             else
             {
-                var overlay = new GridOverlayWindow(monitor, grid)
-                {
-                    Tag = monitor.StableId
-                };
-                _gridOverlays[monitor.StableId] = overlay;
-                overlay.Show();
+                host.SyncMonitorLayout(monitor, grid, _settingsService.Current.IsLocked, hostedList);
             }
         }
 
-        EnsureOverlayZOrder();
+        foreach (string staleWidgetId in _widgetViews.Keys.Where(id => !desiredWidgetIds.Contains(id)).ToList())
+        {
+            _widgetViews.Remove(staleWidgetId);
+        }
     }
 
-    private void EnsureOverlayZOrder()
+    private DesktopCanvasWindow CreateMonitorHost(MonitorInfoModel monitor, GridConfig grid)
     {
-        if (_settingsService.Current.IsLocked) return;
+        var host = new DesktopCanvasWindow(
+            monitor,
+            grid,
+            _settingsService.Current.IsLocked,
+            _themeService,
+            _monitorService);
 
-        // Send upper rows to HWND_BOTTOM after lower rows so lower rows sit above any residual edge
-        foreach (var win in _widgetWindows.Values.OrderByDescending(w => w.Top))
-        {
-            win.EnsureDesktopLayer();
-        }
-        foreach (var overlay in _gridOverlays.Values)
-        {
-            overlay.SendBelowWidgets();
-        }
+        host.DragPreviewRequested += OnWidgetDragPreview;
+        host.ResizePreviewRequested += OnWidgetResizePreview;
+        host.RemoveWidgetRequested += (_, id) => RemoveWidget(id);
+        host.ConfigureWidgetCityRequested += (_, args) => ConfigureWidgetCity(args.WidgetId, args.View);
+        host.LockModeToggleRequested += (_, nextLocked) => SetLocked(nextLocked);
+        host.OpenSidebarRequested += (_, _) => OpenSidebarRequested?.Invoke(this, EventArgs.Empty);
+        host.OpenWidgetLibraryRequested += (_, monId) => OpenWidgetLibraryRequested?.Invoke(this, monId);
+        host.OpenSoftwareSettingsRequested += (_, _) => OpenSoftwareSettingsRequested?.Invoke(this, EventArgs.Empty);
+        host.ExitRequested += (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty);
+        return host;
     }
 
     private void OnWidgetDragPreview(object? sender, WidgetDragPreviewEventArgs e)
@@ -461,8 +375,9 @@ public sealed class DesktopWindowManager : IDisposable
 
         int snapLeftPx = e.ProposedLeftPx;
         int snapTopPx = e.ProposedTopPx;
-        bool hasCursor = AcrylicDesktop.Shell.Native.Win32Interop.GetCursorPos(out var cursorPt);
-        if (hasCursor && !string.Equals(sourceMonitorId, targetMonitor.StableId, StringComparison.OrdinalIgnoreCase))
+        bool hasCursor = Win32Interop.GetCursorPos(out var cursorPt);
+
+        if (!string.Equals(sourceMonitorId, targetMonitor.StableId, StringComparison.OrdinalIgnoreCase) && hasCursor)
         {
             snapLeftPx = cursorPt.X - targetSpanSize.Width / 2;
             snapTopPx = cursorPt.Y - targetSpanSize.Height / 2;
@@ -501,7 +416,7 @@ public sealed class DesktopWindowManager : IDisposable
                 ghostLeft + targetSpanSize.Width,
                 ghostTop + targetSpanSize.Height);
 
-            foreach (var kv in _gridOverlays)
+            foreach (var kv in _monitorHosts)
             {
                 if (string.Equals(kv.Key, targetMonitor.StableId, StringComparison.OrdinalIgnoreCase))
                 {
@@ -515,9 +430,9 @@ public sealed class DesktopWindowManager : IDisposable
             return;
         }
 
-        foreach (var overlay in _gridOverlays.Values)
+        foreach (var host in _monitorHosts.Values)
         {
-            overlay.HideDropHighlight();
+            host.HideDropHighlight();
         }
 
         _settingsService.Update(cfg =>
@@ -597,17 +512,16 @@ public sealed class DesktopWindowManager : IDisposable
                 anchorCell.Left + e.ProposedWidthPx,
                 anchorCell.Top + e.ProposedHeightPx);
 
-            if (_gridOverlays.TryGetValue(monitor.StableId, out var overlay))
+            if (_monitorHosts.TryGetValue(monitor.StableId, out var host))
             {
-                overlay.ShowDropHighlight(placement.Column, placement.Row, spanC, spanR, outline);
+                host.ShowDropHighlight(placement.Column, placement.Row, spanC, spanR, outline);
             }
             return;
         }
 
-        _activeResizeSnap.Remove(e.WidgetId);
-        if (_gridOverlays.TryGetValue(monitor.StableId, out var overlayToHide))
+        if (_monitorHosts.TryGetValue(monitor.StableId, out var hostToHide))
         {
-            overlayToHide.HideDropHighlight();
+            hostToHide.HideDropHighlight();
         }
 
         _settingsService.Update(_ =>
@@ -715,16 +629,11 @@ public sealed class DesktopWindowManager : IDisposable
         _monitorService.MonitorsChanged -= OnMonitorsChanged;
         _themeService.ThemeChanged -= OnThemeChanged;
 
-        foreach (var overlay in _gridOverlays.Values.ToList())
+        foreach (var host in _monitorHosts.Values.ToList())
         {
-            overlay.Close();
+            host.Close();
         }
-        _gridOverlays.Clear();
-
-        foreach (var window in _widgetWindows.Values.ToList())
-        {
-            window.Close();
-        }
-        _widgetWindows.Clear();
+        _monitorHosts.Clear();
+        _widgetViews.Clear();
     }
 }
