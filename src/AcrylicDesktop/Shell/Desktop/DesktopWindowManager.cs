@@ -37,6 +37,7 @@ public sealed class DesktopWindowManager : IDisposable
     public event EventHandler? LayoutsChanged;
 
     public bool IsLocked => _settingsService.Current.IsLocked;
+    internal IReadOnlyCollection<WidgetHostWindow> ActiveWindows => _widgetWindows.Values;
 
     public DesktopWindowManager(
         MonitorService monitorService,

@@ -64,6 +64,8 @@ internal static class Win32Interop
     public const uint EDD_GET_DEVICE_INTERFACE_NAME = 0x00000001;
 
     // DWM attributes
+    public const int DWMWA_NCRENDERING_POLICY = 2;
+    public const int DWMNCRP_DISABLED = 1;
     public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     public const int DWMWA_BORDER_COLOR = 34;
@@ -283,4 +285,10 @@ internal static class Win32Interop
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    [DllImport("gdi32.dll")]
+    public static extern IntPtr CreateRoundRectRgn(int x1, int y1, int x2, int y2, int cx, int cy);
+
+    [DllImport("user32.dll")]
+    public static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool bRedraw);
 }

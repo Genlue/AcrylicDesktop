@@ -72,9 +72,11 @@ internal static class NativeDesktopHelper
             Win32Interop.SWP_NOMOVE | Win32Interop.SWP_NOSIZE | Win32Interop.SWP_NOACTIVATE | Win32Interop.SWP_FRAMECHANGED);
     }
 
-    public static void SetBoundsPhysical(IntPtr hwnd, int x, int y, int width, int height, bool keepBottom = true)
+    public static void SetBoundsPhysical(IntPtr hwnd, int x, int y, int width, int height, bool keepBottom = true, int roundCornerRadiusPx = 0)
     {
         if (hwnd == IntPtr.Zero) return;
+        int w = Math.Max(1, width);
+        int h = Math.Max(1, height);
         uint flags = Win32Interop.SWP_NOACTIVATE;
         if (!keepBottom)
         {
@@ -84,8 +86,62 @@ internal static class NativeDesktopHelper
         Win32Interop.SetWindowPos(
             hwnd,
             keepBottom ? Win32Interop.HWND_BOTTOM : IntPtr.Zero,
-            x, y, Math.Max(1, width), Math.Max(1, height),
+            x, y, w, h,
             flags);
+
+        if (roundCornerRadiusPx > 0)
+        {
+            int diam = roundCornerRadiusPx * 2;
+            IntPtr rgn = Win32Interop.CreateRoundRectRgn(0, 0, w + 1, h + 1, diam, diam);
+            if (rgn != IntPtr.Zero)
+            {
+                // System owns the region handle once SetWindowRgn succeeds
+                Win32Interop.SetWindowRgn(hwnd, rgn, true);
+            }
+        }
+    }
+
+    public static void ApplyAcrylicLayeredEffect(Window window, Color acrylicTint)
+    {
+        var hwnd = new WindowInteropHelper(window).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        var hwndSource = HwndSource.FromHwnd(hwnd);
+        if (hwndSource?.CompositionTarget != null)
+        {
+            hwndSource.CompositionTarget.BackgroundColor = Colors.Transparent;
+        }
+
+        uint abgr = ((uint)acrylicTint.A << 24)
+                  | ((uint)acrylicTint.B << 16)
+                  | ((uint)acrylicTint.G << 8)
+                  | acrylicTint.R;
+
+        var accent = new Win32Interop.AccentPolicy
+        {
+            AccentState = Win32Interop.ACCENT_ENABLE_ACRYLICBLURBEHIND,
+            AccentFlags = 2,
+            GradientColor = abgr,
+            AnimationId = 0
+        };
+
+        int accentSize = Marshal.SizeOf(accent);
+        IntPtr accentPtr = Marshal.AllocHGlobal(accentSize);
+        try
+        {
+            Marshal.StructureToPtr(accent, accentPtr, false);
+            var data = new Win32Interop.WindowCompositionAttributeData
+            {
+                Attribute = Win32Interop.WCA_ACCENT_POLICY,
+                SizeOfData = accentSize,
+                Data = accentPtr
+            };
+            Win32Interop.SetWindowCompositionAttribute(hwnd, ref data);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(accentPtr);
+        }
     }
 
     public static void ApplyAcrylicEffect(

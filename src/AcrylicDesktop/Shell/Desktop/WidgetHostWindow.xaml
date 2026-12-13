@@ -5,18 +5,11 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         ShowActivated="False"
-        AllowsTransparency="False"
+        AllowsTransparency="True"
         Background="Transparent"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         FontFamily="{StaticResource AppFontFamily}">
-
-    <WindowChrome.WindowChrome>
-        <WindowChrome GlassFrameThickness="-1"
-                        CaptionHeight="0"
-                        ResizeBorderThickness="0"
-                        CornerRadius="8"/>
-    </WindowChrome.WindowChrome>
 
     <Grid x:Name="RootGrid">
         <ContentPresenter x:Name="WidgetContentHost"/>
@@ -37,24 +30,24 @@
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Margin="6">
+                        Margin="4">
                 <Button x:Name="WidgetSettingsButton"
                         Content="⚙"
-                        Width="22"
-                        Height="22"
-                        Margin="0,0,4,0"
+                        Width="18"
+                        Height="18"
+                        Margin="0,0,3,0"
                         Padding="0"
-                        FontSize="11"
+                        FontSize="10"
                         Style="{StaticResource FluentButtonStyle}"
                         ToolTip="独立城市设置"
                         Visibility="Collapsed"
                         Click="OnWidgetSettingsClick"/>
                 <Button x:Name="RemoveButton"
                         Content="✕"
-                        Width="22"
-                        Height="22"
+                        Width="18"
+                        Height="18"
                         Padding="0"
-                        FontSize="11"
+                        FontSize="9.5"
                         Style="{StaticResource FluentButtonStyle}"
                         ToolTip="移除此小组件"
                         Click="OnRemoveClick"/>
@@ -62,8 +55,8 @@
 
             <!-- Bottom-right resize grip -->
             <Border x:Name="ResizeGrip"
-                    Width="22"
-                    Height="22"
+                    Width="18"
+                    Height="18"
                     Margin="3"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
@@ -76,7 +69,7 @@
                     MouseLeftButtonUp="OnResizeMouseUp"
                     LostMouseCapture="OnResizeLostCapture">
                 <TextBlock Text="◢"
-                           FontSize="10"
+                           FontSize="9"
                            Foreground="{DynamicResource AccentBrush}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
